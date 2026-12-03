@@ -28,6 +28,17 @@ function saveDb() {
     pgPool.query("INSERT INTO app_state (id, data) VALUES ('db', $1) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()", [JSON.stringify(db)]).catch(e => console.error('pg save failed', e.message));
   }, 120);
 }
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'mohamedabdelrahman12@gmail.com').toLowerCase();
+const isAdmin = u => !!(u && (u.admin === true || (ADMIN_EMAIL && String(u.email || '').toLowerCase() === ADMIN_EMAIL)));
+function adminState() {
+  const users = Object.entries(db.users).map(([email, u]) => ({ email, name: u.name, coins: u.coins == null ? 1000 : u.coins, banned: !!u.banned, admin: isAdmin(u), created: u.created || null, gender: u.gender }));
+  users.sort((a, b) => (b.created || 0) - (a.created || 0));
+  const roomList = Object.entries(rooms).map(([code, r]) => ({ code, size: r.size, complex: !!r.complex, started: !!r.game, players: r.seats.filter(Boolean).map(s => ({ name: s.name, bot: !!s.bot, online: !!(s.bot || s.ws) })) }));
+  return {
+    stats: { users: users.length, banned: users.filter(u => u.banned).length, rooms: roomList.length, games: roomList.filter(r => r.started).length, online: roomList.reduce((n, r) => n + r.players.filter(p => p.online && !p.bot).length, 0) },
+    users, rooms: roomList, announcement: db.announcement || '', maintenance: !!db.maintenance, adminEmail: ADMIN_EMAIL
+  };
+}
 const hash = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
 const rid = n => crypto.randomBytes(n).toString('hex');
 const rooms = {};
@@ -54,11 +65,28 @@ function api(req, res) {
       const gender = m.gender === 'f' ? 'f' : 'm'; const name = String(m.name || email.split('@')[0]).trim().slice(0, 16) || 'لاعب';
       const salt = rid(8); const colors = ['#ff4d5e', '#3aa0ff', '#2fd37a', '#ffc83d', '#b266ff', '#ff8a3d'];
       db.users[email] = { email, salt, pw: hash(m.password, salt), name, gender, age, birth: b, color: colors[Math.floor(Math.random() * colors.length)], created: Date.now() };
+      if (isAdmin({ email })) db.users[email].admin = true;
       const t = rid(24); db.sessions[t] = email; saveDb(); return ok({ session: t, profile: profile(db.users[email]) });
     }
     if (req.url === '/api/login') {
       const u = db.users[email]; if (!u || hash(String(m.password || ''), u.salt) !== u.pw) return bad(res, 'الايميل أو الباسورد غلط', 401);
+      if (u.banned) return bad(res, 'الحساب ده موقوف', 403);
       const t = rid(24); db.sessions[t] = email; saveDb(); return ok({ session: t, profile: profile(u) });
+    }
+    if (req.url === '/api/admin') {
+      const s = db.sessions[m.session]; const me = s && db.users[s];
+      if (!me) return bad(res, 'سجل دخول تاني', 401);
+      if (!isAdmin(me)) return bad(res, 'مش مسموح', 403);
+      const act = String(m.action || 'state');
+      const tgt = String(m.email || '').trim().toLowerCase();
+      if (act === 'state') return ok(adminState());
+      if (act === 'ban' || act === 'unban') { const u = db.users[tgt]; if (!u) return bad(res, 'مفيش يوزر كده'); u.banned = act === 'ban'; if (u.banned) for (const [k, v] of Object.entries(db.sessions)) if (v === tgt) delete db.sessions[k]; saveDb(); return ok(adminState()); }
+      if (act === 'coins') { const u = db.users[tgt]; if (!u) return bad(res, 'مفيش يوزر كده'); const v = parseInt(m.value, 10); if (!(v >= 0 && v <= 1000000)) return bad(res, 'رقم الكوينز مش مظبوط'); u.coins = v; saveDb(); return ok(adminState()); }
+      if (act === 'resetpw') { const u = db.users[tgt]; if (!u) return bad(res, 'مفيش يوزر كده'); const pw = String(m.value || ''); if (pw.length < 6) return bad(res, 'الباسورد لازم 6 حروف على الأقل'); const salt = rid(8); u.salt = salt; u.pw = hash(pw, salt); for (const [k, v] of Object.entries(db.sessions)) if (v === tgt) delete db.sessions[k]; saveDb(); return ok(adminState()); }
+      if (act === 'closeRoom') { const c = String(m.code || '').toUpperCase(); const r = rooms[c]; if (!r) return bad(res, 'مفيش روم كده'); r.seats.forEach(s2 => s2 && s2.ws && send(s2.ws, { type: 'error', msg: 'الروم اتقفلت من الإدارة' })); r.seats.forEach(s2 => s2 && s2.ws && s2.ws.close()); delete rooms[c]; return ok(adminState()); }
+      if (act === 'announcement') { db.announcement = String(m.value || '').slice(0, 200); saveDb(); return ok(adminState()); }
+      if (act === 'maintenance') { db.maintenance = !!m.value; saveDb(); return ok(adminState()); }
+      return bad(res, 'action مش معروف');
     }
     if (req.url === '/api/me') { const e = db.sessions[m.session]; if (!e) return bad(res, 'سجل دخول تاني', 401); return ok({ profile: profile(db.users[e]) }); }
     bad(res, 'not found', 404);
@@ -66,6 +94,7 @@ function api(req, res) {
 }
 const server = http.createServer((req, res) => {
   if (req.method === 'POST' && req.url.startsWith('/api/')) return api(req, res);
+  if (req.method === 'GET' && req.url === '/api/ann') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ announcement: db.announcement || '', maintenance: !!db.maintenance })); }
   let f = req.url.split('?')[0]; if (f === '/') f = '/index.html';
   const p = path.join(__dirname, 'public', path.normalize(f).replace(/^(\.\.[\/\\])+/, ''));
   fs.readFile(p, (e, d) => { if (e) { res.writeHead(404); return res.end('not found'); } res.writeHead(200, { 'Content-Type': mime[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); res.end(d); });

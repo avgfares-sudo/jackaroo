@@ -6,14 +6,14 @@
 body{margin:0;background:#07130f;color:#eafff8;font-family:Cairo,Tahoma,sans-serif;padding-bottom:92px}
 a{color:inherit;text-decoration:none}
 /* cover */
-.cover{position:relative;height:270px;background:#0d2a22 url(img/me_cover.jpg) center/cover no-repeat;overflow:hidden}
+.cover{position:relative;height:270px;background:radial-gradient(circle at 30% 20%,#1d5c49,#0b2b22 60%,#07130f);overflow:hidden}
 .cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#07130fe6)}
 .cover .top{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;z-index:3;color:#fff;font-size:18px}
 .who{position:absolute;bottom:10px;left:14px;right:14px;z-index:3;display:flex;align-items:flex-end;gap:10px;justify-content:space-between}
 .who .nm{font-size:26px;font-weight:900;color:#ffe6e6;animation:glowred 1.8s ease-in-out infinite}
 @keyframes glowred{0%,100%{text-shadow:0 0 8px #ff2d2d,0 0 22px #ff2d2daa}50%{text-shadow:0 0 16px #ff6b6b,0 0 40px #ff2d2ddd}}
 .who .av{width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid #ffd97a;box-shadow:0 0 18px #ffd97a66}
-.who .av img{width:100%;height:100%;object-fit:cover}
+.who .av svg{width:100%;height:100%;display:block}
 .strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px 4px;font-size:12px;color:#cfe}
 .pill{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 10px;font-weight:900;font-size:12px}
 .pill.clan{background:linear-gradient(90deg,#ff4d5e,#c81c3a);color:#fff}
@@ -63,8 +63,8 @@ a{color:inherit;text-decoration:none}
 <div class="cover" id="cover">
   <div class="top"><span>‹</span><span>⋯</span></div>
   <div class="who">
-    <div><div class="nm" id="nm">ᎷᎧ</div></div>
-    <div class="av"><img id="av" src="img/me_face.jpg" alt=""></div>
+    <div><div class="nm" id="nm">لاعب ونس</div></div>
+    <div class="av" id="av"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><rect width="64" height="64" fill="#123c30"/><circle cx="32" cy="24" r="12" fill="#7fb7a6"/><path d="M8 62c4-14 12-20 24-20s20 6 24 20z" fill="#7fb7a6"/></svg></div>
   </div>
 </div>
 <div class="strip" id="strip"></div>
@@ -101,7 +101,7 @@ function vipShield(v,size){if(!v||!v.level)return '';const st=v.style==='lux'?'l
  const sz=size||28;
  return `<svg width="${Math.round(sz*0.87)}" height="${sz}" viewBox="0 0 40 46" style="vertical-align:-7px;margin-inline-start:4px;${gl}"><path d="M20 2 37 8v16c0 11-9 18-17 20-8-2-17-9-17-20V8Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/><path d="M20 7 33 12v12c0 7-6 12-13 14-7-2-13-7-13-14V12Z" fill="${c[1]}" opacity=".5"/><text x="20" y="31" text-anchor="middle" font-size="17" font-weight="900" fill="${c[2]}" font-family="Cairo,Tahoma">${v.level}</text></svg>`}
 (async()=>{
- let p={name:'ᎷᎧ',coins:1000000,gold:45000,charisma:16000000,tier:{level:15,kind:'crown',icon:'👑',label:'تاج'},vip:{level:15,style:'lux',glow:true,charged:20000000},friends:[]};
+ let p={name:'لاعب ونس',coins:0,gold:0,charisma:0,tier:{level:0},vip:{level:0},friends:[]};
  try{const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:ses})});const j=await r.json();if(j.profile)p=j.profile}catch(e){}
  $('nm').textContent=p.name;
  $('strip').innerHTML=`<span class="pill clan">FRIENDS 🦁</span><span class="pill gold">${fmtN(p.coins)} 🪙</span><span class="pill lvl">Lv.${p.tier&&p.tier.level?p.tier.level:1}</span><span class="pill">♂</span><span class="pill">🇪🇬 مصر</span>${p.vip&&p.vip.level?`<span class="pill vip" style="padding:2px 8px 2px 4px">درع VIP ${vipShield(p.vip,30)}</span>`:''}${p.tier&&p.tier.level?`<span class="pill crown">${p.tier.icon} ${p.tier.label} ${p.tier.level}</span>`:''}`;

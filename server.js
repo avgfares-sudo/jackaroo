@@ -31,7 +31,7 @@ function saveDb() {
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'mohamedabdelrahman12@gmail.com').toLowerCase();
 const isAdmin = u => !!(u && (u.admin === true || (ADMIN_EMAIL && String(u.email || '').toLowerCase() === ADMIN_EMAIL)));
 function adminState() {
-  const users = Object.entries(db.users).map(([email, u]) => ({ email, name: u.name, coins: u.coins == null ? 1000 : u.coins, banned: !!u.banned, admin: isAdmin(u), created: u.created || null, gender: u.gender }));
+  const users = Object.entries(db.users).map(([email, u]) => ({ email, name: u.name, coins: u.coins == null ? 1000 : u.coins, gold: goldOf(u), charisma: charismaOf(u), vip: vipTier(u), banned: !!u.banned, admin: isAdmin(u), created: u.created || null, gender: u.gender }));
   users.sort((a, b) => (b.created || 0) - (a.created || 0));
   const roomList = Object.entries(rooms).map(([code, r]) => ({ code, size: r.size, complex: !!r.complex, started: !!r.game, players: r.seats.filter(Boolean).map(s => ({ name: s.name, bot: !!s.bot, online: !!(s.bot || s.ws) })) }));
   return {
@@ -56,12 +56,25 @@ const charismaTier = c => {
   const nx = TIERS.find(x => x.level === t.level + 1);
   return { level: t.level, kind: t.kind, label: t.kind === 'star' ? 'نجمة' : t.kind === 'diamond' ? 'ماسة' : 'تاج', icon: t.kind === 'star' ? '⭐' : t.kind === 'diamond' ? '💎' : '👑', min: t.min, next: nx ? nx.min : null, charisma: c };
 };
+const VIP_TIERS = [
+  { level: 1, min: 1000 }, { level: 2, min: 5000 }, { level: 3, min: 15000 }, { level: 4, min: 50000 }, { level: 5, min: 120000 },
+  { level: 6, min: 250000 }, { level: 7, min: 500000 }, { level: 8, min: 900000 }, { level: 9, min: 1500000 }, { level: 10, min: 2500000 },
+  { level: 11, min: 4000000 }, { level: 12, min: 6000000 }, { level: 13, min: 9000000 }, { level: 14, min: 13000000 }, { level: 15, min: 20000000 }
+];
+const chargedOf = u => (u && u.charged != null ? u.charged : 0);
+const vipTier = u => {
+  const c = chargedOf(u);
+  let t = null; for (const x of VIP_TIERS) if (c >= x.min) t = x;
+  const style = !t ? 'none' : t.level <= 5 ? 'standard' : t.level <= 10 ? 'gold' : 'lux';
+  const nx = t ? VIP_TIERS.find(x => x.level === t.level + 1) : VIP_TIERS[0];
+  return { level: t ? t.level : 0, style, glow: c > 0, charged: c, next: nx ? nx.min : null };
+};
 const coinsOf = u => (u && u.coins != null ? u.coins : 1000);
 const goldOf = u => (u && u.gold != null ? u.gold : 0);
 const charismaOf = u => (u && u.charisma != null ? u.charisma : 0);
 const publicUser = email => {
   const u = db.users[email]; if (!u) return null;
-  return { email, name: u.name, gender: u.gender, coins: coinsOf(u), gold: goldOf(u), charisma: charismaOf(u), tier: charismaTier(charismaOf(u)), partner: u.partner || null, ring: u.ring || null };
+  return { email, name: u.name, gender: u.gender, coins: coinsOf(u), gold: goldOf(u), charisma: charismaOf(u), tier: charismaTier(charismaOf(u)), partner: u.partner || null, ring: u.ring || null, vip: vipTier(u) };
 };
 const hash = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
 const rid = n => crypto.randomBytes(n).toString('hex');
@@ -69,7 +82,7 @@ const rooms = {};
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 const bad = (res, msg, code = 400) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: msg })); };
 const ageOf = b => { const n = new Date(); let a = n.getFullYear() - b.y; if (n.getMonth() + 1 < b.m || (n.getMonth() + 1 === b.m && n.getDate() < b.d)) a--; return a; };
-const profile = u => ({ name: u.name, gender: u.gender, age: u.birth ? ageOf(u.birth) : u.age, birth: u.birth || null, color: u.color, email: u.email, coins: u.coins == null ? 1000 : u.coins, gold: goldOf(u), charisma: charismaOf(u), tier: charismaTier(charismaOf(u)), partner: u.partner || null, ring: u.ring || null });
+const profile = u => ({ name: u.name, gender: u.gender, age: u.birth ? ageOf(u.birth) : u.age, birth: u.birth || null, color: u.color, email: u.email, coins: u.coins == null ? 1000 : u.coins, gold: goldOf(u), charisma: charismaOf(u), tier: charismaTier(charismaOf(u)), partner: u.partner || null, ring: u.ring || null, vip: vipTier(u) });
 const attempts = {};
 function api(req, res) {
   let body = ''; req.on('data', c => { body += c; if (body.length > 5000) req.destroy(); });
@@ -172,6 +185,7 @@ function api(req, res) {
       const tgt = String(m.email || '').trim().toLowerCase();
       if (act === 'state') return ok(adminState());
       if (act === 'ban' || act === 'unban') { const u = db.users[tgt]; if (!u) return bad(res, 'مفيش يوزر كده'); u.banned = act === 'ban'; if (u.banned) for (const [k, v] of Object.entries(db.sessions)) if (v === tgt) delete db.sessions[k]; saveDb(); return ok(adminState()); }
+      if (act === 'charge') { const u = db.users[tgt]; if (!u) return bad(res, 'مفيش يوزر كده'); const v = parseInt(m.value, 10); if (!(v > 0 && v <= 100000000)) return bad(res, 'رقم الشحن مش مظبوط'); u.charged = chargedOf(u) + v; u.coins = coinsOf(u) + v; saveDb(); return ok(adminState()); }
       if (act === 'coins') { const u = db.users[tgt]; if (!u) return bad(res, 'مفيش يوزر كده'); const v = parseInt(m.value, 10); if (!(v >= 0 && v <= 1000000)) return bad(res, 'رقم الكوينز مش مظبوط'); u.coins = v; saveDb(); return ok(adminState()); }
       if (act === 'resetpw') { const u = db.users[tgt]; if (!u) return bad(res, 'مفيش يوزر كده'); const pw = String(m.value || ''); if (pw.length < 6) return bad(res, 'الباسورد لازم 6 حروف على الأقل'); const salt = rid(8); u.salt = salt; u.pw = hash(pw, salt); for (const [k, v] of Object.entries(db.sessions)) if (v === tgt) delete db.sessions[k]; saveDb(); return ok(adminState()); }
       if (act === 'closeRoom') { const c = String(m.code || '').toUpperCase(); const r = rooms[c]; if (!r) return bad(res, 'مفيش روم كده'); r.seats.forEach(s2 => s2 && s2.ws && send(s2.ws, { type: 'error', msg: 'الروم اتقفلت من الإدارة' })); r.seats.forEach(s2 => s2 && s2.ws && s2.ws.close()); delete rooms[c]; return ok(adminState()); }
@@ -196,7 +210,7 @@ const rnd = n => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ234567
 const send = (ws, o) => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
 const E_seat = (r, i) => r.size === 2 ? [0, 2][i] : i;
 function roomInfo(r) {
-  return { code: r.code, size: r.size, complex: !!r.complex, started: !!r.game, players: r.seats.map((s, i) => s ? { seat: E_seat(r, i), name: s.name, bot: !!s.bot, online: s.bot || !!s.ws, gender: s.gender, color: s.color, charisma: s.email && db.users[s.email] ? charismaOf(db.users[s.email]) : 0, tier: charismaTier(s.email && db.users[s.email] ? charismaOf(db.users[s.email]) : 0), partner: s.email && db.users[s.email] ? (db.users[s.email].partner || null) : null } : null) };
+  return { code: r.code, size: r.size, complex: !!r.complex, started: !!r.game, players: r.seats.map((s, i) => s ? { seat: E_seat(r, i), name: s.name, bot: !!s.bot, online: s.bot || !!s.ws, gender: s.gender, color: s.color, charisma: s.email && db.users[s.email] ? charismaOf(db.users[s.email]) : 0, tier: charismaTier(s.email && db.users[s.email] ? charismaOf(db.users[s.email]) : 0), partner: s.email && db.users[s.email] ? (db.users[s.email].partner || null) : null, vip: s.email && db.users[s.email] ? vipTier(db.users[s.email]) : null } : null) };
 }
 function broadcast(r) {
   r.seats.forEach((s, i) => {

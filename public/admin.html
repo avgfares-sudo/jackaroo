@@ -88,6 +88,7 @@ function toggleMaint(){save('maintenance',!S.maintenance)}
 function ban(email,on){save(on?'ban':'unban',null,{email})}
 function coins(email){const v=prompt('عدد الكوينز الجديد لـ '+email);if(v!==null&&v!=='')save('coins',v,{email})}
 function resetpw(email){const v=prompt('باسورد جديد لـ '+email+' (6 حروف على الأقل)');if(v)save('resetpw',v,{email})}
+function del(email){if(confirm('تحذف حساب '+email+' نهائي؟'))save('deleteUser',null,{email})}
 function closeRoom(code){if(confirm('تقفل الروم '+code+'؟'))save('closeRoom',null,{code})}
 function fmt(t){if(!t)return '—';const d=new Date(t);return d.toLocaleDateString('ar-EG')+' '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 function render(s){
@@ -108,7 +109,8 @@ function render(s){
     <td>${u.banned?'موقوف':'شغال'}<div class="k">${fmt(u.created)}</div></td>
     <td><button class="danger" onclick="ban('${esc(u.email)}',${!u.banned})">${u.banned?'رجّعه':'إيقاف'}</button>
         <button onclick="coins('${esc(u.email)}')">كوينز</button>
-        <button onclick="resetpw('${esc(u.email)}')">باسورد</button></td></tr>`).join('')||'<tr><td colspan="5" class="k">مفيش لاعبين لسه</td></tr>';
+        <button onclick="resetpw('${esc(u.email)}')">باسورد</button>
+        ${u.admin?'':`<button class="danger" onclick="del('${esc(u.email)}')">حذف</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="k">مفيش لاعبين لسه</td></tr>';
   $('rc').textContent=S.rooms.length;
   $('rooms').innerHTML=S.rooms.map(r=>`<tr><td><b>${r.code}</b></td>
     <td>${r.players.map(p=>esc(p.name)+(p.bot?' (بوت)':p.online?'':' (خارج)')).join(' / ')||'—'}</td>

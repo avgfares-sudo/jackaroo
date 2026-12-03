@@ -28,7 +28,7 @@ function saveDb() {
     pgPool.query("INSERT INTO app_state (id, data) VALUES ('db', $1) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()", [JSON.stringify(db)]).catch(e => console.error('pg save failed', e.message));
   }, 120);
 }
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'mohamedabdelrahman12@gmail.com').toLowerCase();
+const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase(); // set in the host env; never hardcode a personal address here
 const isAdmin = u => !!(u && (u.admin === true || (ADMIN_EMAIL && String(u.email || '').toLowerCase() === ADMIN_EMAIL)));
 function adminState() {
   const users = Object.entries(db.users).map(([email, u]) => ({ email, name: u.name, coins: u.coins == null ? 1000 : u.coins, gold: goldOf(u), charisma: charismaOf(u), vip: vipTier(u), banned: !!u.banned, admin: isAdmin(u), created: u.created || null, gender: u.gender }));

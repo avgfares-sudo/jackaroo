@@ -83,7 +83,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const bad = (res, msg, code = 400) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: msg })); };
 const ageOf = b => { const n = new Date(); let a = n.getFullYear() - b.y; if (n.getMonth() + 1 < b.m || (n.getMonth() + 1 === b.m && n.getDate() < b.d)) a--; return a; };
 const friendList = u => Object.entries(u.friends || {}).map(([e, b]) => ({ email: e, name: (db.users[e] || {}).name || e, bond: b }));
-const profile = u => ({ name: u.name, gender: u.gender, age: u.birth ? ageOf(u.birth) : u.age, birth: u.birth || null, color: u.color, email: u.email, coins: u.coins == null ? 1000 : u.coins, gold: goldOf(u), charisma: charismaOf(u), tier: charismaTier(charismaOf(u)), partner: u.partner || null, ring: u.ring || null, vip: vipTier(u), friends: friendList(u) });
+const profile = u => ({ name: u.name, gender: u.gender, age: u.birth ? ageOf(u.birth) : u.age, birth: u.birth || null, color: u.color, email: u.email, coins: u.coins == null ? 1000 : u.coins, gold: goldOf(u), charisma: charismaOf(u), tier: charismaTier(charismaOf(u)), partner: u.partner || null, ring: u.ring || null, vip: vipTier(u), friends: friendList(u), couplePoints: u.partner ? ((db.couples || {})[[u.email, u.partner].sort().join('|')] || 0) : 0 });
 const attempts = {};
 function api(req, res) {
   let body = ''; req.on('data', c => { body += c; if (body.length > 5000) req.destroy(); });
@@ -211,6 +211,18 @@ function api(req, res) {
         saveDb(); return ok({ ok: true, profile: profile(su) });
       }
       return bad(res, 'action مش معروف');
+    }
+    if (req.url === '/api/bless') {
+      const from = db.sessions[m.session]; const su = from && db.users[from];
+      if (!su) return bad(res, 'سجل دخول تاني', 401);
+      if (!su.partner) return bad(res, 'انت مش مرتبط');
+      const pts = Math.max(1, Math.min(1000, parseInt(m.points, 10) || 10));
+      if (coinsOf(su) < pts) return bad(res, 'كوينز مش كفاية');
+      su.coins = coinsOf(su) - pts;
+      const key = [from, su.partner].sort().join('|');
+      db.couples = db.couples || {}; db.couples[key] = (db.couples[key] || 0) + pts;
+      saveDb();
+      return ok({ ok: true, points: db.couples[key], profile: profile(su) });
     }
     if (req.url === '/api/admin') {
       const s = db.sessions[m.session]; const me = s && db.users[s];

@@ -445,7 +445,12 @@ const GIFTS={rose:[10,'🌹','وردة'],clap:[50,'👏','تصفيق'],heart:[10
 const RINGS={silver:[500,'🥈','فضي'],gold:[1500,'🥇','ذهبي'],diamond:[5000,'💎','ألماظ']};
 function fmtN(n){n=Number(n)||0;if(n>=1e9)return (n/1e9).toFixed(n%1e9?1:0)+'B';if(n>=1e6)return (n/1e6).toFixed(n%1e6?1:0)+'M';if(n>=1e3)return (n/1e3).toFixed(n%1e3?1:0)+'K';return String(n)}
 function tierB(t){if(!t||!t.level)return '';return `<span class="bdg ${t.kind}">${t.icon}${t.level}</span>`}
-function vipB(v){if(!v||!v.level)return '';return `<span class="bdg vip ${v.style}">VIP ${v.level}</span>`}
+const VSH={std:['#e8eeff','#8b9dd0','#16233d'],gold:['#ffeaa8','#d99a1f','#3a2400'],lux:['#fff3c4','#b8620a','#2a1200']};
+function vipShield(v,size){if(!v||!v.level)return '';const st=v.style==='lux'?'lux':v.style==='gold'?'gold':'std';const c=VSH[st];
+ const gl=st==='lux'?'filter:drop-shadow(0 0 7px #ffb34799)':st==='gold'?'filter:drop-shadow(0 0 5px #ffc94d66)':'';
+ const sz=size||28;
+ return `<svg width="${Math.round(sz*0.87)}" height="${sz}" viewBox="0 0 40 46" style="vertical-align:-7px;margin-inline-start:4px;${gl}"><path d="M20 2 37 8v16c0 11-9 18-17 20-8-2-17-9-17-20V8Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/><path d="M20 7 33 12v12c0 7-6 12-13 14-7-2-13-7-13-14V12Z" fill="${c[1]}" opacity=".5"/><text x="20" y="31" text-anchor="middle" font-size="17" font-weight="900" fill="${c[2]}" font-family="Cairo,Tahoma">${v.level}</text></svg>`}
+function vipB(v){return vipShield(v,26)}
 function badges(o){return tierB(o&&o.tier)+vipB(o&&o.vip)}
 function nameTag(p){const t=p.tier&&p.tier.level?p.tier.icon+p.tier.level+' ' : '';const v=p.vip&&p.vip.level?' V'+p.vip.level:'';return t+esc(p.name)+v}
 function pillFill(p){const v=(p.vip&&p.vip.level)||0;if(v>=11)return 'url(#luxpill)';if(v>=6)return 'url(#goldpill)';return '#000a'}

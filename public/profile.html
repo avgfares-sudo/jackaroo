@@ -1,0 +1,116 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الملف الشخصي · ونس</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07130f;color:#eafff8;font-family:Cairo,Tahoma,sans-serif;padding-bottom:92px}
+a{color:inherit;text-decoration:none}
+/* cover */
+.cover{position:relative;height:270px;background:#0d2a22 url(img/me_cover.jpg) center/cover no-repeat;overflow:hidden}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#07130fe6)}
+.cover .top{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;z-index:3;color:#fff;font-size:18px}
+.who{position:absolute;bottom:10px;left:14px;right:14px;z-index:3;display:flex;align-items:flex-end;gap:10px;justify-content:space-between}
+.who .nm{font-size:26px;font-weight:900;color:#ffe6e6;animation:glowred 1.8s ease-in-out infinite}
+@keyframes glowred{0%,100%{text-shadow:0 0 8px #ff2d2d,0 0 22px #ff2d2daa}50%{text-shadow:0 0 16px #ff6b6b,0 0 40px #ff2d2ddd}}
+.who .av{width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid #ffd97a;box-shadow:0 0 18px #ffd97a66}
+.who .av img{width:100%;height:100%;object-fit:cover}
+.strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px 4px;font-size:12px;color:#cfe}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 10px;font-weight:900;font-size:12px}
+.pill.clan{background:linear-gradient(90deg,#ff4d5e,#c81c3a);color:#fff}
+.pill.gold{background:linear-gradient(180deg,#ffe08a,#d99a1f);color:#2a1e05}
+.pill.lvl{background:linear-gradient(180deg,#8fd8ff,#2f8fd0);color:#04202e}
+.pill.vip{background:linear-gradient(180deg,#ffeeb0,#b8620a 55%,#ffdf7a);color:#2a1200;box-shadow:0 0 14px #ffb347aa}
+.pill.crown{background:linear-gradient(180deg,#ffe9a8,#c8860f);color:#2a1a00}
+.idline{font-size:12px;color:#8fc6b6;padding:2px 14px 0;direction:ltr;text-align:left}
+/* achievements */
+.ach{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 2px}
+.ach span{font-size:12px;font-weight:800;border-radius:12px;padding:6px 11px;background:#123c30;border:1px solid #ffffff1f;color:#d8fff2}
+.ach span.v{background:linear-gradient(90deg,#6a4a12,#c8860f);color:#2a1a00;border:0}
+.ach span.b{background:linear-gradient(90deg,#123a6a,#2f6fd0);color:#eaf4ff;border:0}
+.ach span.r{background:linear-gradient(90deg,#6a1230,#d02f5f);color:#ffeaf0;border:0}
+/* sections */
+.sec{padding:14px 14px 4px}
+.sec h3{margin:0 0 8px;font-size:15px;color:#ffe9a8;display:flex;justify-content:space-between;align-items:center}
+.sec h3 small{font-size:12px;color:#8fc6b6;font-weight:600}
+.row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.tile{flex:0 0 92px;height:92px;border-radius:14px;background:#123c30;border:1px dashed #ffffff2a;display:flex;align-items:center;justify-content:center;color:#7fb7a6;font-size:24px}
+.gwall{display:flex;gap:10px;background:linear-gradient(90deg,#2a1030,#123c30);border:1px solid #ffd97a33;border-radius:16px;padding:12px;align-items:center}
+.gwall .st{flex:1;text-align:center}
+.gwall .st b{display:block;font-size:20px;color:#ffe9a8}
+.gwall .st small{font-size:12px;color:#cfe}
+.gwall .big{width:64px;height:64px;border-radius:12px;background:#0b2b22;display:flex;align-items:center;justify-content:center;font-size:28px;border:1px solid #ffffff22}
+.bio{font-size:13px;color:#cfe;line-height:1.8;background:#0d2b23;border:1px solid #ffffff14;border-radius:14px;padding:11px 13px}
+.cf{flex:0 0 108px;border-radius:14px;padding:8px;background:linear-gradient(180deg,#2b6ea8,#1b4a72);text-align:center;color:#eaf6ff;position:relative}
+.cf.t2{background:linear-gradient(180deg,#39b39a,#1d7a68)}
+.cf .lv{position:absolute;top:6px;left:6px;font-size:11px;font-weight:900;background:#ffffff26;border-radius:8px;padding:1px 6px}
+.cf .it{font-size:30px;margin:10px 0 4px}
+.cf .fa{width:34px;height:34px;border-radius:50%;margin:0 auto;background:#0d2a22;overflow:hidden;border:1px solid #ffffff44}
+.cf .fa img{width:100%;height:100%;object-fit:cover}
+.prot{display:flex;gap:8px}
+.prot div{width:56px;height:56px;border-radius:50%;background:#123c30;border:1px solid #ffffff22;display:flex;align-items:center;justify-content:center;font-size:20px;color:#7fb7a6}
+.rooms{display:flex;gap:8px}
+.rooms div{width:78px;height:78px;border-radius:12px;background:linear-gradient(160deg,#1d5c49,#0b2b22);border:1px solid #ffffff1f;display:flex;align-items:center;justify-content:center;font-size:11px;color:#9fd6c4;text-align:center;padding:4px}
+.clan{display:flex;align-items:center;gap:12px;background:#0d2b23;border:1px solid #ffffff14;border-radius:16px;padding:12px}
+.clan .bd{width:58px;height:58px;border-radius:50%;background:linear-gradient(180deg,#ffd97a,#a06a10);display:flex;align-items:center;justify-content:center;font-size:24px;color:#2a1a00}
+.clan b{display:block;font-size:15px}
+.clan small{color:#8fc6b6;font-size:12px}
+/* bottom actions */
+.acts{position:fixed;bottom:0;left:0;right:0;display:flex;gap:10px;padding:12px 14px 16px;background:linear-gradient(180deg,#07130f00,#07130ff2 40%)}
+.acts button{flex:1;border:0;border-radius:99px;padding:13px;font-family:inherit;font-size:15px;font-weight:900}
+.acts .m{background:linear-gradient(180deg,#7fd0ff,#2f8fd0);color:#04202e}
+.acts .g{background:linear-gradient(180deg,#ffa8c6,#e0538c);color:#3a0018}
+</style></head><body>
+<div class="cover" id="cover">
+  <div class="top"><span>‹</span><span>⋯</span></div>
+  <div class="who">
+    <div><div class="nm" id="nm">ᎷᎧ</div></div>
+    <div class="av"><img id="av" src="img/me_face.jpg" alt=""></div>
+  </div>
+</div>
+<div class="strip" id="strip"></div>
+<div class="idline" id="idline"></div>
+<div class="ach" id="ach"></div>
+
+<div class="sec"><h3>اللحظات <small id="momN">0</small></h3><div class="row" id="mom"></div></div>
+
+<div class="sec"><h3>حائط الهدايا</h3>
+  <div class="gwall"><div class="st"><b id="gStars">0</b><small>نجوم</small></div><div class="st"><b id="gGifts">0</b><small>هدية</small></div><div class="big">🎁</div></div>
+</div>
+
+<div class="sec"><h3>الملف الشخصي</h3><div class="bio" id="bio">الكلمات قد تكذب، لكن التصرفات دائمًا تقول الحقيقة.</div></div>
+
+<div class="sec"><h3>صديق مقرب <small id="cfN"></small></h3><div class="row" id="cf"></div></div>
+
+<div class="sec"><h3>حماية</h3><div class="prot" id="prot"></div></div>
+
+<div class="sec"><h3>الغرف المتقدمة</h3><div class="rooms" id="rooms"></div></div>
+
+<div class="sec"><h3>القبيلة</h3><div class="clan"><div class="bd">🦁</div><div><b>WILD SPADES</b><small>FRIENDS · مستوى 5</small></div></div></div>
+
+<div class="sec"><h3>الإرشاد</h3><div class="row" id="guide"></div></div>
+<div class="sec"><h3>النتائج</h3><div class="row" id="res"></div></div>
+
+<div class="acts"><button class="g" onclick="location.href='/vip.html'">🎁 ارسل هدية</button><button class="m" onclick="location.href='/'">💬 أرسل رسالة</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const fmtN=n=>{n=Number(n)||0;if(n>=1e6)return (n/1e6).toFixed(n%1e6?1:0)+'M';if(n>=1e3)return (n/1e3).toFixed(n%1e3?1:0)+'K';return String(n)};
+const ses=localStorage.jsess;
+(async()=>{
+ let p={name:'ᎷᎧ',coins:1000000,gold:45000,charisma:16000000,tier:{level:15,kind:'crown',icon:'👑',label:'تاج'},vip:{level:15,style:'lux',glow:true,charged:20000000},friends:[]};
+ try{const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:ses})});const j=await r.json();if(j.profile)p=j.profile}catch(e){}
+ $('nm').textContent=p.name;
+ $('strip').innerHTML=`<span class="pill clan">FRIENDS 🦁</span><span class="pill gold">${fmtN(p.coins)} 🪙</span><span class="pill lvl">Lv.${p.tier&&p.tier.level?p.tier.level:1}</span><span class="pill">♂</span><span class="pill">🇪🇬 مصر</span>${p.vip&&p.vip.level?`<span class="pill vip">VIP ${p.vip.level} · ${p.vip.style==='lux'?'لوكس':p.vip.style==='gold'?'ذهبي':'عادي'}</span>`:''}${p.tier&&p.tier.level?`<span class="pill crown">${p.tier.icon} ${p.tier.label} ${p.tier.level}</span>`:''}`;
+ $('idline').textContent='ID: '+(p.email?('WN'+Math.abs([...p.email].reduce((a,c)=>a+c.charCodeAt(0),0))).slice(0,8):'WN000000');
+ $('ach').innerHTML=['معلم متفهم','عضوية مميزة VIP','درع النصر','العميل الفضي','العميل الذهبي'].map((t,i)=>`<span class="${i===1?'v':i===2?'b':i===3?'b':'r'}">${t}</span>`).join('');
+ $('momN').textContent='0';
+ $('mom').innerHTML=Array.from({length:4},()=>'<div class="tile">＋</div>').join('');
+ $('gStars').textContent=fmtN(p.charisma||0);
+ $('gGifts').textContent=fmtN(Math.round((p.gold||0)));
+ $('cfN').textContent=(p.friends||[]).length;
+ $('cf').innerHTML=(p.friends||[]).length?(p.friends.map((f,i)=>`<div class="cf ${i%3===2?'t2':''}"><span class="lv">LV${Math.max(1,Math.round((f.bond||1)/10))}</span><div class="it">${['🛵','🛵','📿'][i%3]}</div><div class="fa">👤</div></div>`).join('')):'<div class="tile" style="flex:1">＋</div>';
+ $('prot').innerHTML=Array.from({length:3},()=>'<div>＋</div>').join('');
+ $('rooms').innerHTML=['26+','غرفة','ونس'].map(t=>`<div>${t}</div>`).join('');
+ $('guide').innerHTML=Array.from({length:3},()=>'<div class="prot"><div style="width:52px;height:52px">＋</div></div>').join('');
+ $('res').innerHTML='<div class="tile" style="flex:1">لا نتائج بعد</div>';
+})();
+</script></body></html>

@@ -4,3 +4,4 @@ data/users.json
 cdp*.js
 e2e*.js
 *.s.png
+!public/img/*.png

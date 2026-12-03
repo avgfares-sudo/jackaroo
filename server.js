@@ -4,8 +4,30 @@ const E = require('./engine');
 const PORT = process.env.PORT || 8080;
 const DB = path.join(__dirname, 'data', 'users.json');
 let db = { users: {}, sessions: {} };
-try { db = JSON.parse(fs.readFileSync(DB, 'utf8')); } catch {}
-const saveDb = () => fs.writeFileSync(DB, JSON.stringify(db));
+const DATABASE_URL = process.env.DATABASE_URL || '';
+let pgPool = null, pgReady = null;
+if (DATABASE_URL) {
+  const { Pool } = require('pg');
+  pgPool = new Pool({ connectionString: DATABASE_URL.replace(/[?&]channel_binding=require/, ''), ssl: { rejectUnauthorized: false }, max: 3, idleTimeoutMillis: 30000 });
+  pgPool.on('error', e => console.error('pg pool error', e.message));
+  pgReady = (async () => {
+    await pgPool.query('CREATE TABLE IF NOT EXISTS app_state (id text PRIMARY KEY, data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())');
+    const r = await pgPool.query("SELECT data FROM app_state WHERE id = 'db'");
+    if (r.rows.length) { db = r.rows[0].data; }
+    else { await pgPool.query("INSERT INTO app_state (id, data) VALUES ('db', $1) ON CONFLICT (id) DO NOTHING", [JSON.stringify(db)]); }
+    console.log('postgres ready: ' + Object.keys(db.users || {}).length + ' users');
+  })().catch(e => console.error('db init failed', e.message));
+} else {
+  try { db = JSON.parse(fs.readFileSync(DB, 'utf8')); } catch {}
+}
+let pgSaveTimer = null;
+function saveDb() {
+  if (!pgPool) { try { fs.writeFileSync(DB, JSON.stringify(db)); } catch (e) { console.error('save failed', e.message); } return; }
+  clearTimeout(pgSaveTimer);
+  pgSaveTimer = setTimeout(() => {
+    pgPool.query("INSERT INTO app_state (id, data) VALUES ('db', $1) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()", [JSON.stringify(db)]).catch(e => console.error('pg save failed', e.message));
+  }, 120);
+}
 const hash = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
 const rid = n => crypto.randomBytes(n).toString('hex');
 const rooms = {};
@@ -112,4 +134,5 @@ wss.on('connection', ws => {
   });
   ws.on('close', () => { if (me) { me.ws = null; if (room) broadcast(room); } });
 });
-server.listen(PORT, () => console.log('Jackaroo server on :' + PORT));
+const startServer = () => server.listen(PORT, () => console.log('Jackaroo server on :' + PORT + (pgPool ? ' (postgres)' : ' (file)')));
+if (pgReady) pgReady.then(startServer); else startServer();

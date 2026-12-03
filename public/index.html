@@ -95,6 +95,54 @@ body.light:before{display:none}
 @keyframes confetti{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
 .cf{position:fixed;top:-20px;width:10px;height:16px;z-index:10;animation:confetti 3s linear forwards;pointer-events:none}
 @keyframes flyc{from{transform:scale(1.3) translateY(60px);opacity:0}to{transform:none;opacity:1}}
+
+/* ===== social layer: gifts, badges, vip, couples ===== */
+.bdg{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:900;border-radius:99px;padding:2px 7px;line-height:1.6;margin-inline-start:4px;vertical-align:middle}
+.bdg.star{background:linear-gradient(180deg,#fff3b0,#e8b93f);color:#3a2a00}
+.bdg.diamond{background:linear-gradient(180deg,#d6f3ff,#4fb6e8);color:#06283a}
+.bdg.crown{background:linear-gradient(180deg,#ffd98a,#c8860f);color:#2a1a00;box-shadow:0 0 10px #ffc94d88}
+.bdg.vip{background:linear-gradient(180deg,#ffe08a,#d99a1f);color:#2a1e05}
+.bdg.vip.std{background:linear-gradient(180deg,#e6ecff,#8b9dd0);color:#101a33}
+.bdg.vip.lux{background:linear-gradient(180deg,#ffeeb0,#b8620a 55%,#ffdf7a);color:#2a1200;box-shadow:0 0 14px #ffb347aa}
+.bdg.gold{background:linear-gradient(180deg,#fff0b0,#d8a63a);color:#2a1e05}
+.glowred{animation:glowred 1.7s ease-in-out infinite}
+@keyframes glowred{0%,100%{text-shadow:0 0 6px #ff2d2d,0 0 16px #ff2d2daa}50%{text-shadow:0 0 13px #ff6b6b,0 0 30px #ff2d2ddd}}
+#giftSheet,#ringSheet{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:80}
+.sheet{width:100%;max-width:460px;background:linear-gradient(180deg,#123c30,#07231c);border:1px solid #f9e08a55;border-radius:22px 22px 0 0;padding:12px 14px 20px;box-shadow:0 -10px 40px #000b}
+.sheet h3{margin:2px 0 10px;font-size:17px;color:#ffe9a8;text-align:center}
+.sheet .hint2{font-size:12px;color:#9fd6c4;text-align:center;margin-bottom:8px}
+.gifts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gcard{background:radial-gradient(circle at 50% 15%,#1d5c49,#0b2b22);border:1px solid #ffffff22;border-radius:16px;padding:10px 6px;text-align:center;cursor:pointer}
+.gcard.on{border-color:#ffd23d;box-shadow:0 0 0 2px #ffd23d88,0 0 18px #ffd23d66}
+.gcard .ic{font-size:30px;line-height:1.2}
+.gcard .nm{font-size:12px;color:#e7fff6;margin-top:2px}
+.gcard .pr{font-size:12px;font-weight:900;color:#ffd97a;margin-top:2px}
+.tgt{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.tgt button{background:#ffffff12;border:1px solid #ffffff25;border-radius:99px;color:#eafff8;font-size:13px;padding:6px 12px;white-space:nowrap;font-family:inherit}
+.tgt button.on{background:linear-gradient(180deg,#ffe08a,#d99a1f);color:#241800;font-weight:900;border-color:#ffe08a}
+#giftFx{position:fixed;inset:0;display:none;pointer-events:none;z-index:95;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+#giftFx .gbig{font-size:110px;filter:drop-shadow(0 0 26px #ffd23d);animation:gpop 1s ease-out}
+#giftFx .gtxt{margin-top:6px;font-size:19px;font-weight:900;color:#fff;text-shadow:0 2px 12px #000}
+#giftFx .gsub{font-size:13px;color:#ffd97a;margin-top:4px}
+@keyframes gpop{0%{transform:scale(.2) rotate(-25deg);opacity:0}45%{transform:scale(1.25) rotate(6deg);opacity:1}70%{transform:scale(1)}100%{transform:scale(1.05);opacity:1}}
+.spk{position:fixed;width:10px;height:10px;border-radius:50%;background:#ffd97a;box-shadow:0 0 12px #ffd97a;animation:spk 1.4s ease-out forwards;z-index:94;pointer-events:none}
+@keyframes spk{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+#enterFx{position:fixed;inset:0;display:none;z-index:96;pointer-events:none;align-items:flex-start;justify-content:center;padding-top:15vh}
+.enterCard{min-width:250px;text-align:center;padding:16px 24px;border-radius:18px;background:linear-gradient(180deg,#123c30ee,#07231cee);border:1px solid #ffd97a66;box-shadow:0 0 40px #000b;animation:eslide .45s ease-out}
+.enterCard.lux{border-color:#ffb347aa;box-shadow:0 0 46px #ff9d2e66,0 0 90px #ff9d2e33}
+.enterCard.gold{border-color:#ffd97a99}
+@keyframes eslide{0%{transform:translateY(-40px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.enterCard .et{font-size:12px;color:#ffd97a;letter-spacing:2px}
+.enterCard .en{font-size:22px;font-weight:900;color:#fff;margin-top:4px}
+.enterCard .ev{font-size:12px;color:#cfe;margin-top:6px}
+#ringOffer{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:97;padding:20px}
+.ringCard{max-width:360px;width:100%;background:linear-gradient(180deg,#2a1030,#120616);border:1px solid #ff9ad555;border-radius:20px;padding:20px;text-align:center;color:#fff}
+.ringCard h3{color:#ffc6e6;font-size:18px;margin:0 0 8px}
+.ringCard button{margin-top:12px}
+.bonusBtn{background:linear-gradient(180deg,#ffe08a,#d99a1f);color:#2a1e05;font-weight:900;border:0;border-radius:99px;padding:8px 16px;font-size:13px;font-family:inherit}
+.plrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mini{background:#ffffff14;border:1px solid #ffffff25;color:#eafff8;border-radius:10px;font-size:12px;padding:3px 8px;font-family:inherit}
+.mini.gold{background:linear-gradient(180deg,#ffe08a,#d99a1f);color:#241800;border:0;font-weight:900}
 </style></head><body><div class="wrap"><div id="annBar" style="display:none;margin:8px 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,#ff7a1f33,#ff7a1f0d);border:1px solid #ff7a1f55;color:#ffd9b8;font-size:14px;line-height:1.6"></div>
 <h1 id="title">♠ ونس ♥</h1>
 
@@ -103,7 +151,7 @@ body.light:before{display:none}
  <div id="vGames">
   <div class="top"><div class="toprow">
    <div class="pav" id="hAv"></div>
-   <div><div class="pname" id="hName"></div><div class="coins"><b>+</b><span id="hCoins">1000</span><i></i></div><a href="/vip.html" style="text-decoration:none;font-size:11px;font-weight:900;color:#2a1e05;background:linear-gradient(180deg,#ffe08a,#e0b23f);padding:3px 9px;border-radius:99px;margin-inline-start:6px">VIP</a></div>
+   <div><div class="pname" id="hName"></div><div class="coins"><b>+</b><span id="hCoins">1000</span><i></i><span id="hGold" style="font-size:12px;font-weight:900;color:#ffd97a;margin-inline-start:8px"></span></div><div id="hBadges" style="margin-top:6px"></div><div style="margin-top:7px"><a href="/vip.html" style="text-decoration:none;font-size:11px;font-weight:900;color:#2a1e05;background:linear-gradient(180deg,#ffe08a,#e0b23f);padding:4px 10px;border-radius:99px">VIP</a><button class="bonusBtn" style="margin-inline-start:6px;font-size:12px;padding:5px 12px" onclick="claimBonus()">🎁 بونص اليوم</button></div></div>
    <div class="tl2"><div><span>🌟</span>الأنشطة</div><div><span>🚗</span>السيارات</div></div>
   </div>
   <div class="short">
@@ -157,11 +205,26 @@ body.light:before{display:none}
 <div id="game" style="display:none">
  <div id="svgwrap"><svg id="svg" viewBox="-360 -420 720 840"></svg></div>
  <div id="hand"></div><div id="moves"></div>
- <div id="bar"><button class="sec ib" onclick="tgl('chatbox')">💬</button><button class="sec ib" onclick="tgl('emo','flex')">😊</button><div id="status"></div><button class="sec ib" disabled title="الصوت قريبا">🎙</button></div>
+ <div id="bar"><button class="sec ib" onclick="tgl('chatbox')">💬</button><button class="sec ib" onclick="openGiftSheet()">🎁</button><button class="sec ib" onclick="tgl('emo','flex')">😊</button><div id="status"></div><button class="sec ib" disabled title="الصوت قريبا">🎙</button></div>
  <div id="emo"></div>
 </div>
 <div id="chatbox" class="panel"><div id="chat"></div><div class="row" style="flex-wrap:nowrap"><input id="ct" placeholder="اكتب رسالة"><button class="sec" onclick="sendChat()">ارسل</button></div></div>
 </div>
+<div id="giftSheet" onclick="if(event.target.id==='giftSheet')closeSheet('giftSheet')"><div class="sheet">
+ <h3>🎁 ابعت هدية</h3><div class="hint2" id="giftBal"></div>
+ <div class="tgt" id="giftTargets"></div>
+ <div class="gifts" id="giftGrid"></div>
+ <div class="row" style="margin-top:12px"><button id="giftSend" onclick="sendGift()">إرسال الهدية</button></div>
+</div></div>
+<div id="ringSheet" onclick="if(event.target.id==='ringSheet')closeSheet('ringSheet')"><div class="sheet">
+ <h3>💍 اطلب ارتباط</h3><div class="hint2" id="ringBal"></div>
+ <div class="tgt" id="ringTargets"></div>
+ <div class="gifts" id="ringGrid"></div>
+ <div class="row" style="margin-top:12px"><button id="ringSend" onclick="sendRing()">ابعت الخاتم</button></div>
+</div></div>
+<div id="giftFx"></div><div id="enterFx"></div>
+<div id="ringOffer"><div class="ringCard"><h3 id="roT">💍 طلب ارتباط</h3><div id="roB"></div>
+ <div class="row" style="justify-content:center"><button onclick="answerRing('accept')">أوافق 💞</button><button class="sec" onclick="answerRing('decline')">لأ</button></div></div></div>
 <div id="win"><div class="t" id="winT"></div><div id="winB"></div></div>
 <script>
 const COLORS=['#ff4d5e','#3aa0ff','#2fd37a','#ffc83d'],DARK=['#9d1226','#0b4a9e','#0a7340','#a87400'],LIGHT=['#ffb3ba','#b7dcff','#b8f5d3','#fff0b0'];
@@ -182,8 +245,8 @@ const SOON={disc:['🧭','الاكتشاف'],msg:['💬','الرسائل'],voice
 function showView(v){show('hv');['vGames','vProfile','vSoon'].forEach(i=>$(i).style.display='none');
  document.querySelectorAll('#nav div').forEach(d=>d.classList.toggle('on',d.dataset.t===v));
  const ini=prof.gender==='f'?'👩':'🧑';
- if(v==='games'){$('vGames').style.display='block';$('hAv').textContent=ini;$('hAv').style.background=prof.color;$('hName').textContent=prof.name;$('hCoins').textContent=prof.coins!=null?prof.coins:1000}
- else if(v==='me'){$('vProfile').style.display='block';$('pAv').textContent=ini;$('pAv').style.background=prof.color;$('pName').textContent=prof.name;$('pInfo').innerHTML='<p>الايميل: <b dir="ltr">'+esc(prof.email)+'</b></p><p>تاريخ الميلاد: <b dir="ltr">'+(prof.birth?prof.birth.d+'/'+prof.birth.m+'/'+prof.birth.y:'-')+'</b></p><p>السن: <b>'+prof.age+'</b></p><p>الجنس: <b>'+(prof.gender==='f'?'بنت':'ولد')+'</b></p>'}
+ if(v==='games'){$('vGames').style.display='block';$('hAv').textContent=ini;$('hAv').style.background=prof.color;$('hName').textContent=prof.name;$('hName').className='pname'+(prof.vip&&prof.vip.glow?' glowred':'');$('hCoins').textContent=fmtN(prof.coins!=null?prof.coins:1000);$('hGold').textContent='🪙 '+fmtN(prof.gold||0);$('hBadges').innerHTML=badges(prof)}
+ else if(v==='me'){$('vProfile').style.display='block';$('pAv').textContent=ini;$('pAv').style.background=prof.color;$('pName').textContent=prof.name;$('pName').className='pname'+(prof.vip&&prof.vip.glow?' glowred':'');renderProfile()}
  else{$('vSoon').style.display='block';$('soonIc').textContent=SOON[v][0];$('soonT').textContent=SOON[v][1]}}
 function openLobby(){show('home');$('meName').textContent=prof.name;const a=$('meAv');a.textContent=prof.name[0];a.style.borderColor=prof.color}
 function showHome(){showView('games')}
@@ -201,8 +264,14 @@ function on(m){
  else if(m.type==='error'){if(m.auth){logout();return}if(m.msg==='الكود غلط'||m.msg==='الروم كاملة'||m.msg==='اللعبة بدأت'){localStorage.removeItem('jc')}alert(m.msg)}
  else if(m.type==='chatlog'){$('chat').innerHTML='';m.chat.forEach(addChat)}
  else if(m.type==='chat'){addChat(m.line);bubble(m.line)}
- else if(m.type==='state'){stage=null;state=m;clockOff=m.now?m.now-Date.now():0;sel=null;filterM=null;render()}
+ else if(m.type==='state'){const prevP=(state&&state.room&&state.room.players)||[];stage=null;state=m;clockOff=m.now?m.now-Date.now():0;sel=null;filterM=null;render();entrance(prevP,m.room.players)}
+ else if(m.type==='gift'){giftFx(m)}
+ else if(m.type==='ringOffer'){ringOffer(m)}
+ else if(m.type==='couple'){coupleFx(m)}
+ else if(m.type==='friendOffer'){toast(m.fromName+' بعتلك طلب صداقة 💌')}
+ else if(m.type==='friendNew'){toast('بقتوا أصحاب 💚 '+m.a+' و '+m.b)}
 }
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0b2b22ee;border:1px solid #ffd97a66;color:#eafff8;font-size:13px;font-weight:700;padding:10px 16px;border-radius:99px;z-index:98;box-shadow:0 8px 30px #000a';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 function addChat(l){const c=$('chat');const d=document.createElement('div');d.textContent=l.name+': '+l.text;c.appendChild(d);c.scrollTop=1e9}
 $('emo').innerHTML=['😂','👍','🔥','😎','😡','👏'].map(e=>`<button class="sec" onclick="sendChat('${e}')">${e}</button>`).join('');
 // ---------- geometry (matches WePlay layout: 19 squares per quarter, cross board) ----------
@@ -223,7 +292,9 @@ function buildBoard(){
  const g=state.game;let h='<defs>';
  for(let i=0;i<4;i++)h+=`<radialGradient id="m${i}" cx="40%" cy="38%" r="70%"><stop offset="0" stop-color="${LIGHT[i]}"/><stop offset=".35" stop-color="${COLORS[i]}"/><stop offset=".8" stop-color="${DARK[i]}"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>`;
  for(let i=0;i<4;i++)h+=`<radialGradient id="gem${i}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="${LIGHT[i]}" stop-opacity=".9"/><stop offset=".45" stop-color="${COLORS[i]}" stop-opacity=".25"/><stop offset="1" stop-color="${DARK[i]}" stop-opacity=".85"/></radialGradient>`;
- h+=`<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#d9a236"/><stop offset="1" stop-color="#7a5200"/></linearGradient>
+ h+=`<linearGradient id="goldpill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5f10" stop-opacity=".95"/><stop offset="1" stop-color="#3a2400" stop-opacity=".95"/></linearGradient>
+ <linearGradient id="luxpill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8c3b00" stop-opacity=".95"/><stop offset=".5" stop-color="#5a1f00" stop-opacity=".95"/><stop offset="1" stop-color="#8c3b00" stop-opacity=".95"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#d9a236"/><stop offset="1" stop-color="#7a5200"/></linearGradient>
  <defs><pattern id="woodimg" patternUnits="userSpaceOnUse" x="-334" y="-334" width="668" height="668"><image href="img/board_wood.jpg" width="668" height="668" preserveAspectRatio="xMidYMid slice"/></pattern><radialGradient id="vig"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#3a1d00" stop-opacity=".45"/></radialGradient></defs><filter id="wood" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.14" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .36  0 0 0 0 .14  0 0 0 1.1 -.25"/></filter>
  <filter id="bl"><feGaussianBlur stdDeviation="2.5"/></filter><radialGradient id="rim" cx="50%" cy="50%" r="50%"><stop offset="70%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".45"/></radialGradient><linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient><radialGradient id="pocket" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#8a5a2b"/><stop offset=".7" stop-color="#5a3517"/><stop offset="1" stop-color="#3a200c"/></radialGradient><radialGradient id="sock" cx="50%" cy="65%" r="60%"><stop offset="0" stop-color="#3b2210"/><stop offset=".75" stop-color="#1c0f05"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient><radialGradient id="dot" cx="40%" cy="35%"><stop offset="0" stop-color="#a98557"/><stop offset="1" stop-color="#5e4224"/></radialGradient>
  <radialGradient id="avg" cx="35%" cy="30%"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
@@ -305,7 +376,7 @@ function drawAvatars(){const g=state.game;let h='';
   h+=`<circle r="${act?52:48}" fill="${COLORS[p.seat]}" ${act?'><animate attributeName="r" values="50;57;50" dur="1.2s" repeatCount="indefinite"/></circle>':'/>'}
    <circle r="42" fill="${p.bot?'#33415c':(p.color||'#666')}"/><circle r="42" fill="url(#avg)"/>${tring}<text y="14" text-anchor="middle" font-size="40" font-weight="900" fill="#fff" font-family="Cairo,Tahoma">${p.bot?'🤖':(p.gender==='f'?'👩':'🧑')}</text>
    <circle cx="30" cy="30" r="14" fill="#1f2a3a" stroke="${COLORS[p.seat]}" stroke-width="2.5"/><text x="30" y="36" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" font-family="Cairo,Tahoma">${team}</text>
-   <rect x="-62" y="46" width="124" height="26" rx="13" fill="#000a" stroke="#ffffff30"/><text y="65" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Cairo,Tahoma">${esc(p.name)}${p.online?'':' ⚠'}</text></g>`}
+   ${avFrame(p)}<rect x="-70" y="46" width="140" height="26" rx="13" fill="${pillFill(p)}" stroke="${pillStroke(p)}"/><text y="65" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Cairo,Tahoma">${nameTag(p)}${p.online?'':' ⚠'}</text></g>`}
  $('avatars').innerHTML=h}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function bubble(l){if(!state||!state.game||l.seat===undefined)return;const k=kOf(l.seat),[x,y]=AVPOS[k];const id='bb'+Date.now();
@@ -355,7 +426,7 @@ function renderMoves0(){const s=state,g=s.game;const mv=$('moves');mv.innerHTML=
 function render(){
  const s=state;
  if(!s.game){built=false;show('room','chatbox');$('rcode').textContent=s.room.code;
-  $('info').innerHTML=s.room.players.map(p=>p?`<div class="pl"><div class="av" style="border-color:${p.color||'#888'}">${p.bot?'🤖':(p.gender==='f'?'👩':'🧑')}</div><b>${esc(p.name)}</b>${p.online?'':' (offline)'}</div>`:'<div class="pl" style="opacity:.5">… مقعد فاضي (هيتملى ببوت لو مفيش حد)</div>').join('');
+  $('info').innerHTML=playersHTML(s.room.players);
   $('startBtn').style.display=s.host?'inline-block':'none';$('waitHint').textContent=s.host?'':'مستنيين صاحب الروم يبدأ';return}
  show('game','chatbox');$('chatbox').style.display='none';
  if(!built)buildBoard();
@@ -369,5 +440,85 @@ if(!tick)tick=setInterval(updateTimer,250);
 (function(){const op=(id,ph,a)=>{$(id).innerHTML='<option value="">'+ph+'</option>'+a.map(v=>'<option>'+v+'</option>').join('')};
 const mn=[1,2,3,4,5,6,7,8,9,10,11,12],yy=[];for(let y=new Date().getFullYear()-8;y>=1940;y--)yy.push(y);
 op('bD','يوم',Array.from({length:31},(_,i)=>i+1));op('bM','شهر',mn);op('bY','سنة',yy)})();
+// ================= social layer =================
+const GIFTS={rose:[10,'🌹','وردة'],clap:[50,'👏','تصفيق'],heart:[100,'💖','قلب'],teddy:[250,'🧸','دبدوب'],rocket:[500,'🚀','صاروخ'],crown:[1000,'👑','تاج']};
+const RINGS={silver:[500,'🥈','فضي'],gold:[1500,'🥇','ذهبي'],diamond:[5000,'💎','ألماظ']};
+function fmtN(n){n=Number(n)||0;if(n>=1e9)return (n/1e9).toFixed(n%1e9?1:0)+'B';if(n>=1e6)return (n/1e6).toFixed(n%1e6?1:0)+'M';if(n>=1e3)return (n/1e3).toFixed(n%1e3?1:0)+'K';return String(n)}
+function tierB(t){if(!t||!t.level)return '';return `<span class="bdg ${t.kind}">${t.icon}${t.level}</span>`}
+function vipB(v){if(!v||!v.level)return '';return `<span class="bdg vip ${v.style}">VIP ${v.level}</span>`}
+function badges(o){return tierB(o&&o.tier)+vipB(o&&o.vip)}
+function nameTag(p){const t=p.tier&&p.tier.level?p.tier.icon+p.tier.level+' ' : '';const v=p.vip&&p.vip.level?' V'+p.vip.level:'';return t+esc(p.name)+v}
+function pillFill(p){const v=(p.vip&&p.vip.level)||0;if(v>=11)return 'url(#luxpill)';if(v>=6)return 'url(#goldpill)';return '#000a'}
+function pillStroke(p){const v=(p.vip&&p.vip.level)||0;return v>=6?'#ffd97a':'#ffffff30'}
+function avFrame(p){const v=(p.vip&&p.vip.level)||0;if(!v&&!(p.partner))return '';
+ const lux=v>=11,gold=v>=6;
+ const c=lux?'#ffb347':gold?'#ffd97a':'#c8d2ff';
+ return `<circle r="56" fill="none" stroke="${c}" stroke-width="${lux?5:3}" stroke-opacity=".9" ${lux?'><animate attributeName="stroke-opacity" values=".35;1;.35" dur="2.2s" repeatCount="indefinite"/></circle>':'/>'}`}
+function playersHTML(ps){return ps.map(p=>{if(!p)return '<div class="pl" style="opacity:.5">… مقعد فاضي (هيتملى ببوت لو مفيش حد)</div>';
+ const me=p.email&&prof&&p.email===prof.email;const friend=(prof.friends||[]).find(f=>f.email===p.email);
+ const couple=p.partner?' 💞':'';const bond=friend?`<span class="mini">🤝 ${friend.bond}</span>`:'';
+ return `<div class="pl"><div class="av" style="border-color:${p.color||'#888'};${p.vip&&p.vip.level>=6?'box-shadow:0 0 12px #ffd97a99':''}">${p.bot?'🤖':(p.gender==='f'?'👩':'🧑')}</div>
+ <div class="plrow"><b class="${p.vip&&p.vip.glow?'glowred':''}">${esc(p.name)}${couple}</b>${badges(p)}${bond}</div>
+ ${p.online?'':'<span class="mini">offline</span>'}
+ ${me||p.bot?'':`<button class="mini gold" onclick="openGiftSheet('${p.email}')">🎁</button><button class="mini" onclick="openRingSheet('${p.email}')">💍</button><button class="mini" onclick="askFriend('${p.email}')">${friend?'✓ صديق':'➕ صديق'}</button>`}</div>`}).join('')}
+// ---- gift sheet ----
+let giftTo=null,giftPick=null;
+function others(){const ps=(state&&state.room&&state.room.players)||[];return ps.filter(p=>p&&!p.bot&&p.email&&p.email!==(prof&&prof.email))}
+function openGiftSheet(email){if(!state||!state.room){toast('ادخل روم الأول');return}
+ const os=others();if(!os.length){toast('مفيش لاعب تاني في الروم');return}
+ giftTo=email||giftTo||os[0].email;giftPick=giftPick||'heart';
+ $('giftBal').innerHTML='رصيدك: <b>'+fmtN(prof.coins)+'</b> كوين';
+ $('giftTargets').innerHTML=os.map(p=>`<button class="${p.email===giftTo?'on':''}" onclick="pickTarget('${p.email}')">${esc(p.name)}</button>`).join('');
+ $('giftGrid').innerHTML=Object.entries(GIFTS).map(([k,v])=>`<div class="gcard ${k===giftPick?'on':''}" onclick="pickGift('${k}')"><div class="ic">${v[1]}</div><div class="nm">${v[2]}</div><div class="pr">${v[0]}</div></div>`).join('');
+ $('giftSheet').style.display='flex'}
+function pickTarget(e){giftTo=e;openGiftSheet(e)}
+function pickGift(k){giftPick=k;openGiftSheet()}
+function closeSheet(id){$(id).style.display='none'}
+async function sendGift(){if(!giftTo||!giftPick)return;const g=GIFTS[giftPick];
+ try{const j=await post('/api/gift',{session:sess,to:giftTo,gift:giftPick});prof=j.profile;closeSheet('giftSheet');toast('بعتت '+g[2]+' 🎉');if(state&&state.room)render()}catch(e){toast(e.message)}}
+// ---- ring sheet ----
+let ringTo=null,ringPick=null;
+function openRingSheet(email){if(!state||!state.room){toast('ادخل روم الأول');return}
+ if(prof.partner){toast('انت مرتبط بالفعل 💞');return}
+ const os=others();if(!os.length){toast('مفيش لاعب تاني في الروم');return}
+ ringTo=email||ringTo||os[0].email;ringPick=ringPick||'gold';
+ $('ringBal').innerHTML='رصيدك: <b>'+fmtN(prof.coins)+'</b> كوين';
+ $('ringTargets').innerHTML=os.map(p=>`<button class="${p.email===ringTo?'on':''}" onclick="ringTo='${p.email}';openRingSheet('${p.email}')">${esc(p.name)}</button>`).join('');
+ $('ringGrid').innerHTML=Object.entries(RINGS).map(([k,v])=>`<div class="gcard ${k===ringPick?'on':''}" onclick="ringPick='${k}';openRingSheet()"><div class="ic">${v[1]}</div><div class="nm">${v[2]}</div><div class="pr">${v[0]}</div></div>`).join('');
+ $('ringSheet').style.display='flex'}
+async function sendRing(){if(!ringTo||!ringPick)return;try{const j=await post('/api/ring',{session:sess,to:ringTo,ring:ringPick,do:'propose'});prof=j.profile;closeSheet('ringSheet');toast('بعتت الخاتم 💍 مستني الموافقة')}catch(e){toast(e.message)}}
+let ringFrom=null;
+function ringOffer(m){ringFrom=null;$('roT').textContent='💍 '+m.fromName+' بيطلب ارتباط';$('roB').innerHTML=`<div style="font-size:44px">${RINGS[m.ring]?RINGS[m.ring][1]:'💍'}</div><div style="margin-top:6px;font-size:14px;color:#ffd7ec">خاتم ${RINGS[m.ring]?RINGS[m.ring][2]:''} — تقبل؟</div>`;$('ringOffer').style.display='flex'}
+async function answerRing(what){try{const j=await post('/api/ring',{session:sess,do:what});prof=j.profile;$('ringOffer').style.display='none';toast(what==='accept'?'مبروك 💞 بقتوا مرتبطين':'اترفض الطلب')}catch(e){toast(e.message);$('ringOffer').style.display='none'}}
+function coupleFx(m){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:95;pointer-events:none;flex-direction:column';d.innerHTML=`<div style="font-size:70px;animation:gpop .9s ease-out">💞</div><div style="font-size:18px;font-weight:900;color:#fff;text-shadow:0 2px 12px #000">${esc(m.a)} + ${esc(m.b)}</div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3200);toast('اتفقوا 💞 '+m.a+' و '+m.b)}
+// ---- gift full-screen effect ----
+function giftFx(m){const g=GIFTS[m.gift]||[0,'🎁','هدية'];const el=$('giftFx');
+ el.innerHTML=`<div class="gbig">${g[1]}</div><div class="gtxt">${esc(m.fromName)} أهدى ${esc(m.toName)} ${g[2]}</div><div class="gsub">+${m.gold} ذهب · +${m.price} نقاط شرف</div>`;
+ el.style.display='flex';
+ for(let i=0;i<26;i++){const sp=document.createElement('div');sp.className='spk';sp.style.left=(20+Math.random()*60)+'vw';sp.style.top=(30+Math.random()*40)+'vh';sp.style.setProperty('--dx',(Math.random()*260-130)+'px');sp.style.setProperty('--dy',(-120-Math.random()*260)+'px');sp.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(sp);setTimeout(()=>sp.remove(),1900)}
+ clearTimeout(window.__gfx);window.__gfx=setTimeout(()=>{el.style.display='none'},3000);
+ if(state&&state.room&&m.toSeat>=0)bubble({seat:m.toSeat,text:g[1]+' شكرا '+m.fromName})}
+// ---- vip entrance ----
+function entrance(before,after){if(!before||!before.length||!after)return;
+ const known=new Set(before.filter(Boolean).map(p=>p.email||p.name));
+ const fresh=after.filter(p=>p&&!p.bot&&!known.has(p.email||p.name)&&p.email&&p.email!==(prof&&prof.email));
+ if(!fresh.length)return;const p=fresh[0];const v=p.vip||{};const lvl=v.level||0;
+ const el=$('enterFx');const cls=lvl>=11?'lux':lvl>=6?'gold':'';
+ el.innerHTML=`<div class="enterCard ${cls}"><div class="et">دخل الروم</div><div class="en ${v.glow?'glowred':''}">${esc(p.name)}</div><div class="ev">${lvl?'VIP '+lvl+' · ':''}${p.tier&&p.tier.level?p.tier.icon+' مستوى '+p.tier.level:''}</div></div>`;
+ el.style.display='flex';clearTimeout(window.__efx);window.__efx=setTimeout(()=>{el.style.display='none'},3400)}
+// ---- bonus + friends + profile ----
+async function claimBonus(){try{const j=await post('/api/bonus',{session:sess});prof=j.profile;if(j.claimed){toast('🎁 خدت '+j.amount+' كوين');if(document.querySelector('#nav div.on')&&document.querySelector('#nav div.on').dataset.t==='me')renderProfile();else showView('games')}else{const h=Math.floor(j.nextIn/3600000),mn=Math.floor(j.nextIn%3600000/60000);toast('البونص الجاي بعد '+h+'س '+mn+'د')}}catch(e){toast(e.message)}}
+async function askFriend(email){try{const j=await post('/api/friend',{session:sess,to:email,do:'request'});prof=j.profile;toast('بعتنا طلب صداقة 💌')}catch(e){toast(e.message)}}
+function renderProfile(){const t=prof.tier||{},v=prof.vip||{};
+ const fr=(prof.friends||[]);
+ $('pInfo').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${badges(prof)}<span class="bdg gold">🪙 ${fmtN(prof.gold||0)}</span><span class="bdg gold">+ ${fmtN(prof.coins||0)}</span></div>
+ <p>الشرف: <b>${fmtN(prof.charisma||0)}</b>${t.level?' — '+t.label+' '+t.level:''}${t.next?' <small>(باقي '+fmtN(Math.max(0,t.next-(prof.charisma||0)))+' للمستوى اللي بعده)</small>':''}</p>
+ <p>VIP: <b>${v.level?'VIP '+v.level:'بدون'}</b>${v.next?' <small>(باقي '+fmtN(Math.max(0,v.next-(v.charged||0)))+' شحن)</small>':''}</p>
+ <p>الحالة: <b>${prof.partner?'مرتبط 💞':'أعزب'}</b>${prof.ring?' — خاتم '+(RINGS[prof.ring]?RINGS[prof.ring][2]:prof.ring):''} ${prof.partner?'<button class="mini" onclick="breakup()">فسخ الارتباط</button>':''}</p>
+ <p>أصحابي المقربين: <b>${fr.length}</b></p>${fr.length?'<p style="font-size:13px">'+fr.map(f=>`${esc(f.name)} <span class="mini">🤝 ${f.bond}</span>`).join(' · ')+'</p>':''}
+ <p>الايميل: <b dir="ltr">${esc(prof.email)}</b></p><p>تاريخ الميلاد: <b dir="ltr">${prof.birth?prof.birth.d+'/'+prof.birth.m+'/'+prof.birth.y:'-'}</b></p><p>السن: <b>${prof.age}</b></p><p>الجنس: <b>${prof.gender==='f'?'بنت':'ولد'}</b></p>
+ <div class="row" style="margin-top:8px"><button class="bonusBtn" onclick="claimBonus()">🎁 بونص اليوم</button></div>`}
+async function breakup(){try{const j=await post('/api/ring',{session:sess,do:'breakup'});prof=j.profile;renderProfile();toast('اتفك الارتباط')}catch(e){toast(e.message)}}
+
 boot();
 </script></body></html>

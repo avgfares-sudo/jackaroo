@@ -82,7 +82,8 @@ const rooms = {};
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 const bad = (res, msg, code = 400) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: msg })); };
 const ageOf = b => { const n = new Date(); let a = n.getFullYear() - b.y; if (n.getMonth() + 1 < b.m || (n.getMonth() + 1 === b.m && n.getDate() < b.d)) a--; return a; };
-const profile = u => ({ name: u.name, gender: u.gender, age: u.birth ? ageOf(u.birth) : u.age, birth: u.birth || null, color: u.color, email: u.email, coins: u.coins == null ? 1000 : u.coins, gold: goldOf(u), charisma: charismaOf(u), tier: charismaTier(charismaOf(u)), partner: u.partner || null, ring: u.ring || null, vip: vipTier(u) });
+const friendList = u => Object.entries(u.friends || {}).map(([e, b]) => ({ email: e, name: (db.users[e] || {}).name || e, bond: b }));
+const profile = u => ({ name: u.name, gender: u.gender, age: u.birth ? ageOf(u.birth) : u.age, birth: u.birth || null, color: u.color, email: u.email, coins: u.coins == null ? 1000 : u.coins, gold: goldOf(u), charisma: charismaOf(u), tier: charismaTier(charismaOf(u)), partner: u.partner || null, ring: u.ring || null, vip: vipTier(u), friends: friendList(u) });
 const attempts = {};
 function api(req, res) {
   let body = ''; req.on('data', c => { body += c; if (body.length > 5000) req.destroy(); });
@@ -131,6 +132,7 @@ function api(req, res) {
       su.coins = coinsOf(su) - price;
       ru.gold = goldOf(ru) + gold; ru.charisma = charismaOf(ru) + price;
       const rec = { gift: m.gift, price, gold, from: su.name, fromEmail: from, to: ru.name, toEmail: to, at: Date.now() };
+      if (su.friends && su.friends[to] != null) { const add = Math.max(1, Math.round(price / 10)); su.friends[to] = (su.friends[to] || 0) + add; ru.friends = ru.friends || {}; ru.friends[from] = (ru.friends[from] || 0) + add; }
       db.giftLog = (db.giftLog || []).concat([rec]).slice(-300);
       saveDb();
       for (const r of Object.values(rooms)) {
@@ -140,6 +142,39 @@ function api(req, res) {
         }
       }
       return ok({ ok: true, price, gold, profile: profile(su), to: publicUser(to) });
+    }
+    if (req.url === '/api/friend') {
+      const from = db.sessions[m.session]; const su = from && db.users[from];
+      if (!su) return bad(res, 'سجل دخول تاني', 401);
+      const to = String(m.to || '').trim().toLowerCase(); const ru = db.users[to];
+      const act = String(m.do || 'request');
+      db.friendReq = db.friendReq || {};
+      if (act === 'request') {
+        if (!ru) return bad(res, 'مفيش لاعب كده');
+        if (to === from) return bad(res, 'مش هينفع تضيف نفسك');
+        su.friends = su.friends || {}; ru.friends = ru.friends || {};
+        if (su.friends[to] != null) return bad(res, 'انتوا اصحاب بالفعل');
+        db.friendReq[to] = from; saveDb();
+        for (const r of Object.values(rooms)) { if (r.seats.some(s2 => s2 && s2.email === to)) r.seats.forEach(s2 => s2 && s2.ws && send(s2.ws, { type: 'friendOffer', fromName: su.name })); }
+        return ok({ ok: true, pending: true, profile: profile(su) });
+      }
+      if (act === 'accept') {
+        const other = db.users[db.friendReq[from] || ''];
+        if (!other) return bad(res, 'مفيش طلب صداقة');
+        delete db.friendReq[from];
+        su.friends = su.friends || {}; other.friends = other.friends || {};
+        su.friends[other.email] = su.friends[other.email] || 1; other.friends[from] = other.friends[from] || 1;
+        saveDb();
+        for (const r of Object.values(rooms)) { if (r.seats.some(s2 => s2 && (s2.email === from || s2.email === other.email))) r.seats.forEach(s2 => s2 && s2.ws && send(s2.ws, { type: 'friendNew', a: su.name, b: other.name })); }
+        return ok({ ok: true, profile: profile(su) });
+      }
+      if (act === 'decline') { delete db.friendReq[from]; saveDb(); return ok({ ok: true, profile: profile(su) }); }
+      if (act === 'remove') {
+        if (!ru) return bad(res, 'مفيش لاعب كده');
+        if (su.friends) delete su.friends[to]; if (ru.friends) delete ru.friends[from]; saveDb();
+        return ok({ ok: true, profile: profile(su) });
+      }
+      return bad(res, 'action مش معروف');
     }
     if (req.url === '/api/ring') {
       const from = db.sessions[m.session]; const su = from && db.users[from];
@@ -210,7 +245,7 @@ const rnd = n => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ234567
 const send = (ws, o) => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
 const E_seat = (r, i) => r.size === 2 ? [0, 2][i] : i;
 function roomInfo(r) {
-  return { code: r.code, size: r.size, complex: !!r.complex, started: !!r.game, players: r.seats.map((s, i) => s ? { seat: E_seat(r, i), name: s.name, bot: !!s.bot, online: s.bot || !!s.ws, gender: s.gender, color: s.color, charisma: s.email && db.users[s.email] ? charismaOf(db.users[s.email]) : 0, tier: charismaTier(s.email && db.users[s.email] ? charismaOf(db.users[s.email]) : 0), partner: s.email && db.users[s.email] ? (db.users[s.email].partner || null) : null, vip: s.email && db.users[s.email] ? vipTier(db.users[s.email]) : null } : null) };
+  return { code: r.code, size: r.size, complex: !!r.complex, started: !!r.game, players: r.seats.map((s, i) => s ? { seat: E_seat(r, i), email: s.email || null, name: s.name, bot: !!s.bot, online: s.bot || !!s.ws, gender: s.gender, color: s.color, charisma: s.email && db.users[s.email] ? charismaOf(db.users[s.email]) : 0, tier: charismaTier(s.email && db.users[s.email] ? charismaOf(db.users[s.email]) : 0), partner: s.email && db.users[s.email] ? (db.users[s.email].partner || null) : null, vip: s.email && db.users[s.email] ? vipTier(db.users[s.email]) : null } : null) };
 }
 function broadcast(r) {
   r.seats.forEach((s, i) => {

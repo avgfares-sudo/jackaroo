@@ -1,0 +1,13 @@
+{
+  "name": "ونس - Wanas",
+  "short_name": "ونس",
+  "description": "العب جكارو وغيره أونلاين مع صحابك",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b3b30",
+  "theme_color": "#0f4a3c",
+  "icons": [{"src": "img/banner_jackaroo.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any"}]
+}

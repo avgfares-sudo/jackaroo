@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة التحكم - جكارو</title>
+<title>لوحة التحكم - ونس</title>
 <style>
 :root{--bg:#0d1512;--card:#16211c;--line:#25332c;--txt:#eaf3ee;--dim:#93a89d;--gold:#e8c46a;--red:#ff5a68;--green:#38d17f}
 *{box-sizing:border-box}
@@ -35,10 +35,19 @@ textarea{min-height:64px;resize:vertical}
 .scroll{overflow:auto}
 .center{text-align:center;padding:60px 10px;color:var(--dim);line-height:1.9}
 a{color:var(--gold)}
+@media (max-width:560px){
+  body{padding:12px}
+  table,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+  td{border:0;padding:2px 0;white-space:normal}
+  td:last-child{margin-top:6px}
+  button{margin:2px 0 2px 4px}
+}
 </style>
 </head>
 <body>
-<h1>لوحة التحكم</h1>
+<h1>لوحة التحكم · ونس</h1>
 <div class="sub" id="sub">جاري التحميل…</div>
 <div id="app" style="display:none">
   <div class="grid" id="stats"></div>

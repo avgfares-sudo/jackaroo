@@ -42,11 +42,19 @@ function adminState() {
 const GIFTS = { rose: 10, clap: 50, heart: 100, teddy: 250, rocket: 500, crown: 1000 };
 const RINGS = { silver: 500, gold: 1500, diamond: 5000 };
 const GOLD_RATE = 0.1, DAILY_BONUS = 100, BONUS_GAP = 20 * 3600 * 1000;
+const TIERS = [
+  { level: 1, kind: 'star', min: 1000 }, { level: 2, kind: 'star', min: 4000 }, { level: 3, kind: 'star', min: 12000 },
+  { level: 4, kind: 'diamond', min: 30000 }, { level: 5, kind: 'diamond', min: 80000 }, { level: 6, kind: 'diamond', min: 160000 },
+  { level: 7, kind: 'crown', min: 300000 }, { level: 8, kind: 'crown', min: 500000 }, { level: 9, kind: 'crown', min: 1000000 },
+  { level: 10, kind: 'crown', min: 2000000 }, { level: 11, kind: 'crown', min: 3500000 }, { level: 12, kind: 'crown', min: 6000000 },
+  { level: 13, kind: 'crown', min: 8500000 }, { level: 14, kind: 'crown', min: 12000000 }, { level: 15, kind: 'crown', min: 16000000 }
+];
 const charismaTier = c => {
   c = c || 0;
-  if (c >= 5000) return { tier: 'crown', label: 'تاج', stars: 0 };
-  if (c >= 500) return { tier: 'diamond', label: 'ماسة', stars: Math.min(5, 1 + Math.floor((c - 500) / 900)) };
-  return { tier: 'star', label: 'نجمة', stars: Math.max(1, Math.min(5, 1 + Math.floor(c / 100))) };
+  let t = null; for (const x of TIERS) if (c >= x.min) t = x;
+  if (!t) return { level: 0, kind: 'none', label: '', icon: '', min: 1000, next: 1000, charisma: c };
+  const nx = TIERS.find(x => x.level === t.level + 1);
+  return { level: t.level, kind: t.kind, label: t.kind === 'star' ? 'نجمة' : t.kind === 'diamond' ? 'ماسة' : 'تاج', icon: t.kind === 'star' ? '⭐' : t.kind === 'diamond' ? '💎' : '👑', min: t.min, next: nx ? nx.min : null, charisma: c };
 };
 const coinsOf = u => (u && u.coins != null ? u.coins : 1000);
 const goldOf = u => (u && u.gold != null ? u.gold : 0);

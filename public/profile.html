@@ -135,7 +135,7 @@ function applyProfile(np){if(np){p=np;render()}}
 async function equipItem(id){const j=await postSrv('/api/items',{do:'equip',item:id});if(j.ok)applyProfile(j.profile)}
 async function unequipItem(slot){const j=await postSrv('/api/items',{do:'unequip',slot:slot});if(j.ok)applyProfile(j.profile)}
 async function postMoment(){const t=$('momT').value.trim();if(!t)return;const j=await postSrv('/api/moment',{do:'post',text:t});if(j.ok){$('momT').value='';applyProfile(j.profile)}}
-async function joinClan(id){const j=await postSrv('/api/clan',{do:'join',clan:id});if(j.ok)applyProfile(j.profile)}
+async function joinClan(id){if(!localStorage.jsess){location.href='/';return}const j=await postSrv('/api/clan',{do:'join',clan:id});if(j.ok)applyProfile(j.profile)}
 async function leaveClan(){const j=await postSrv('/api/clan',{do:'leave'});if(j.ok)applyProfile(j.profile)}
 function render(){
  const eq=p.equipped||{};
@@ -157,8 +157,9 @@ function render(){
  $('rooms').innerHTML=['26+','غرفة','ونس'].map(t=>`<div>${t}</div>`).join('');
  const items=p.items||[];
  $('wrN').textContent=items.length?items.length+' قطعة':'مفيش';
+ $('wr').parentElement.style.display=items.length?'block':'none';
  $('wr').innerHTML=items.length?items.map(i=>`<div class="it ${eq[i.slot]===i.id?'on':''}"><span>${i.emoji}</span><span>${i.name}</span>${eq[i.slot]===i.id?`<button onclick="unequipItem('${i.slot}')">شيل</button>`:`<button onclick="equipItem('${i.id}')">البس</button>`}</div>`).join(''):'<div class="tile" style="flex:1">＋</div>';
- const cl=p.clans||[];
+ const cl=(p.clans&&p.clans.length)?p.clans:[{id:'wild_spades',name:'WILD SPADES',emoji:'\uD83E\uDD81',lvl:5,members:0},{id:'royal_flush',name:'ROYAL FLUSH',emoji:'\uD83D\uDC51',lvl:4,members:0},{id:'diamond_club',name:'DIAMOND CLUB',emoji:'\uD83D\uDC8E',lvl:3,members:0}];
  $('clN').textContent=p.clan?'عضو':(cl.length?cl.length+' قبائل':'');
  $('cl').innerHTML=cl.map(c=>`<div class="c ${p.clan===c.id?'on':''}"><span style="font-size:20px">${c.emoji}</span><div><b>${c.name}</b><br><small>مستوى ${c.lvl} · ${c.members} عضو</small></div>${p.clan===c.id?`<button onclick="leaveClan()">خروج</button>`:`<button onclick="joinClan('${c.id}')">انضم</button>`}</div>`).join('');
  const th=eq.throne&&items.find(i=>i.id===eq.throne);

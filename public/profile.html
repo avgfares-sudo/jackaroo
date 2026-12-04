@@ -61,7 +61,7 @@ a{color:inherit;text-decoration:none}
 .acts .g{background:linear-gradient(180deg,#ffa8c6,#e0538c);color:#3a0018}
 </style></head><body>
 <div class="cover" id="cover">
-  <div class="top"><span>‹</span><span>⋯</span></div>
+  <div class="top"><span onclick="location.href='/'">‹</span><span onclick="logoutP()">خروج</span></div>
   <div class="who">
     <div><div class="nm" id="nm">لاعب ونس</div></div>
     <div class="av" id="av"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><rect width="64" height="64" fill="#123c30"/><circle cx="32" cy="24" r="12" fill="#7fb7a6"/><path d="M8 62c4-14 12-20 24-20s20 6 24 20z" fill="#7fb7a6"/></svg></div>
@@ -95,6 +95,7 @@ a{color:inherit;text-decoration:none}
 const $=id=>document.getElementById(id);
 const fmtN=n=>{n=Number(n)||0;if(n>=1e6)return (n/1e6).toFixed(n%1e6?1:0)+'M';if(n>=1e3)return (n/1e3).toFixed(n%1e3?1:0)+'K';return String(n)};
 const ses=localStorage.jsess;
+function logoutP(){localStorage.removeItem('jsess');location.href='/';}
 const VSH={std:['#e8eeff','#8b9dd0','#16233d'],gold:['#ffeaa8','#d99a1f','#3a2400'],lux:['#fff3c4','#b8620a','#2a1200']};
 function vipShield(v,size){if(!v||!v.level)return '';const st=v.style==='lux'?'lux':v.style==='gold'?'gold':'std';const c=VSH[st];
  const gl=st==='lux'?'filter:drop-shadow(0 0 7px #ffb34799)':st==='gold'?'filter:drop-shadow(0 0 5px #ffc94d66)':'';

@@ -55,6 +55,7 @@ const CLANS = [
   { id: 'diamond_club', name: 'DIAMOND CLUB', emoji: '💎', lvl: 3 }
 ];
 const equippedOf = u => (u && u.equipped) || {};
+const PRICES = { lion_ring: 25000, lion_frame: 60000, lion_throne: 90000, duck_ring: 20000 };
 const itemsFor = u => {
   const own = Array.isArray(u && u.items) ? u.items.slice() : [];
   const lvl = vipTier(u).level;
@@ -260,13 +261,23 @@ function api(req, res) {
         u.equipped = equippedOf(u); u.equipped[it.slot] = id; saveDb();
         return ok({ ok: true, equipped: u.equipped, profile: profile(u) });
       }
+      if (act === 'buy') {
+        if (!it) return bad(res, 'الحاجة دي مش موجودة');
+        if (it.vip) return bad(res, 'الحاجة دي بتيجي مع مستوى VIP');
+        if (mine.includes(id)) return bad(res, 'انت عندك الحاجة دي بالفعل');
+        const price = PRICES[id] || 0; if (!price) return bad(res, 'مش للبيع');
+        if (coinsOf(u) < price) return bad(res, 'كوينز مش كفاية');
+        u.coins = coinsOf(u) - price; u.items = itemsFor(u).concat([id]); saveDb();
+        return ok({ ok: true, bought: id, price, profile: profile(u) });
+      }
       if (act === 'unequip') {
         const slot = it ? it.slot : String(m.slot || '');
         if (!slot) return bad(res, 'slot مش مظبوط');
         u.equipped = equippedOf(u); delete u.equipped[slot]; saveDb();
         return ok({ ok: true, equipped: u.equipped, profile: profile(u) });
       }
-      return ok({ items: mine.map(i => ({ id: i, ...ITEMS[i], equipped: equippedOf(u)[ITEMS[i].slot] === i })), equipped: equippedOf(u) });
+      const shop = Object.entries(ITEMS).filter(([i2, t2]) => !t2.vip).map(([i2, t2]) => ({ id: i2, ...t2, price: PRICES[i2] || 0, owned: mine.includes(i2), equipped: equippedOf(u)[t2.slot] === i2 }));
+      return ok({ items: mine.map(i => ({ id: i, ...ITEMS[i], equipped: equippedOf(u)[ITEMS[i].slot] === i })), shop, equipped: equippedOf(u), coins: coinsOf(u) });
     }
     if (req.url === '/api/moment') {
       const s2 = db.sessions[m.session]; const u = s2 && db.users[s2];
@@ -361,7 +372,7 @@ wss.on('connection', ws => {
     if (m.type === 'create' || m.type === 'join') {
       const email = db.sessions[m.session]; const u = email && db.users[email];
       if (!u) return send(ws, { type: 'error', msg: 'سجل دخول الأول', auth: true });
-      const who = { email, name: u.name, gender: u.gender, color: u.color };
+      const who = { email, name: u.name, gender: u.gender, color: u.color, frame: equippedOf(u).frame || null, ring: equippedOf(u).ring || null };
       if (m.type === 'create') {
         const size = m.size === 2 ? 2 : 4; const code = rnd(4);
         room = rooms[code] = { code, size, complex: !!m.complex, seats: Array(size).fill(null), game: null, chat: [], host: email };
@@ -383,7 +394,8 @@ wss.on('connection', ws => {
       if (!r.ok) send(ws, { type: 'error', msg: r.error }); else { me.misses = 0; me.auto = false; }
       turnLoop(room); broadcast(room);
     } else if (m.type === 'chat') {
-      const line = { name: me.name, text: String(m.text || '').slice(0, 200), seat: E_seat(room, room.seats.indexOf(me)) }; room.chat.push(line); room.chat = room.chat.slice(-50);
+      const cu = db.users[me.email]; if (cu) { me.frame = equippedOf(cu).frame || null; me.ring = equippedOf(cu).ring || null; }
+      const line = { name: me.name, ring: me.ring || null, frame: me.frame || null, text: String(m.text || '').slice(0, 200), seat: E_seat(room, room.seats.indexOf(me)) }; room.chat.push(line); room.chat = room.chat.slice(-50);
       room.seats.forEach(s => s && s.ws && send(s.ws, { type: 'chat', line }));
     } else if (m.type === 'rematch' && room.host === me.email && room.game && room.game.winner !== null) { room.game = E.newGame(room.size, Math.random, room.complex); turnLoop(room); broadcast(room); }
   });

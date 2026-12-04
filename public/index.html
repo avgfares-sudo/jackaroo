@@ -205,9 +205,10 @@ body.light:before{display:none}
 <div id="game" style="display:none">
  <div id="svgwrap"><svg id="svg" viewBox="-360 -420 720 840"></svg></div>
  <div id="hand"></div><div id="moves"></div>
- <div id="bar"><button class="sec ib" onclick="tgl('chatbox')">💬</button><button class="sec ib" onclick="openGiftSheet()">🎁</button><button class="sec ib" onclick="tgl('emo','flex')">😊</button><div id="status"></div><button class="sec ib" disabled title="الصوت قريبا">🎙</button></div>
+ <div id="bar"><button class="sec ib" onclick="tgl('chatbox')">💬</button><button class="sec ib" onclick="openGiftSheet()">🎁</button><button class="sec ib" onclick="openShop()">🛍</button><button class="sec ib" onclick="tgl('emo','flex')">😊</button><div id="status"></div><button class="sec ib" disabled title="الصوت قريبا">🎙</button></div>
  <div id="emo"></div>
 </div>
+<div id="shopbox" class="panel"><div style="font-weight:900;margin-bottom:8px;color:#ffe9a8">متجر الإكسسوارات 🛍</div><div id="shoplist" style="font-size:13px"></div></div>
 <div id="chatbox" class="panel"><div id="chat"></div><div class="row" style="flex-wrap:nowrap"><input id="ct" placeholder="اكتب رسالة"><button class="sec" onclick="sendChat()">ارسل</button></div></div>
 </div>
 <div id="giftSheet" onclick="if(event.target.id==='giftSheet')closeSheet('giftSheet')"><div class="sheet">
@@ -240,7 +241,7 @@ async function submitAuth(){
   if(mode==='s'){b.name=$('aName').value;b.gender=gend;b.bd=$('bD').value;b.bm=$('bM').value;b.by=$('bY').value;if(!b.bd||!b.bm||!b.by)throw new Error('اختار تاريخ الميلاد كامل')}
   const j=await post(mode==='s'?'/api/signup':'/api/login',b);sess=j.session;localStorage.jsess=sess;prof=j.profile;showHome()}catch(e){$('aErr').textContent=e.message}}
 function logout(){localStorage.removeItem('jsess');sess=null;location.reload()}
-function show(...ids){['auth','home','room','game','chatbox','hv'].forEach(i=>$(i).style.display=ids.includes(i)?'block':'none');const hv=ids.includes('hv');document.body.classList.toggle('light',hv);$('nav').style.display=hv?'flex':'none';$('title').style.display=hv?'none':'block'}
+function show(...ids){['auth','home','room','game','chatbox','shopbox','hv'].forEach(i=>$(i).style.display=ids.includes(i)?'block':'none');const hv=ids.includes('hv');document.body.classList.toggle('light',hv);$('nav').style.display=hv?'flex':'none';$('title').style.display=hv?'none':'block'}
 const SOON={disc:['🧭','الاكتشاف'],msg:['💬','الرسائل'],voice:['🎙','الغرف الصوتية (المرحلة الجاية)']};
 function showView(v){show('hv');['vGames','vProfile','vSoon'].forEach(i=>$(i).style.display='none');
  document.querySelectorAll('#nav div').forEach(d=>d.classList.toggle('on',d.dataset.t===v));
@@ -257,6 +258,9 @@ async function boot(){if(sess){try{const j=await post('/api/me',{session:sess});
 function conn(cb){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);ws.onopen=cb;ws.onmessage=e=>on(JSON.parse(e.data));ws.onclose=()=>setTimeout(()=>{if(localStorage.jc&&sess)conn(()=>ws.send(JSON.stringify({type:'join',code:localStorage.jc,session:sess})))},1500)}
 function create(n){localStorage.removeItem('jc');const cx=$('cxm').checked;conn(()=>ws.send(JSON.stringify({type:'create',size:n,complex:cx,session:sess})))}
 function join(){const c=$('code').value.trim().toUpperCase();if(c.length!==4)return;conn(()=>ws.send(JSON.stringify({type:'join',code:c,session:sess})))}
+async function openShop(){tgl('shopbox');await loadShopRoom()}
+async function loadShopRoom(){const el=$('shoplist');try{const j=await post('/api/items',{session:sess});const rows=(j.shop||[]).map(x=>`<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff14"><span>${x.emoji} ${x.name}</span>${x.owned?`<span style="color:#8fc6b6">${x.equipped?'مجهز':'عندك'}</span>`:`<button class="mini gold" onclick="buyRoom('${x.id}')">${fmtN(x.price)} \uD83E\uDE99</button>`}</div>`).join('');el.innerHTML=(rows||'<div>مفيش حاجة للبيع</div>')+`<div style="margin-top:8px;color:#8fc6b6">رصيدك: ${fmtN(j.coins||0)} \uD83E\uDE99</div>`}catch(e){el.textContent='حصل خطأ'}}
+async function buyRoom(id){try{const j=await post('/api/items',{session:sess,do:'buy',item:id});if(j.ok){prof=j.profile;toast('اشتريت الحاجة \u2705');if($('hCoins'))$('hCoins').textContent=fmtN(prof.coins||0);await loadShopRoom()}else{toast(j.error||'مش نافع')}}catch(e){toast('حصل خطأ')}}
 function sendChat(t){const i=$('ct');const v=t||i.value;if(v)ws.send(JSON.stringify({type:'chat',text:v}));if(!t)i.value=''}
 function tgl(id,d='block'){const e=$(id);e.style.display=e.style.display==='none'||!e.style.display?d:'none'}
 function on(m){
@@ -370,13 +374,13 @@ function updateTimer(){const s=state;if(!s||!s.game)return;const n=secsLeft();co
 function drawAvatars(){const g=state.game;let h='';
  for(const p of state.room.players){if(!p)continue;const k=kOf(p.seat),[x,y]=AVPOS[k],act=g.turn===p.seat&&g.winner===null;
   const n=Array.isArray(g.hands[p.seat])?g.hands[p.seat].length:g.hands[p.seat];const tring=act&&state.deadline?`<circle id="tring" r="60" fill="none" stroke-width="7" stroke-linecap="round" stroke="#7CFC8A" stroke-dasharray="${2*Math.PI*60}" stroke-dashoffset="0" transform="rotate(-90)"/>`:'';const team=g.nPlayers===2?(p.seat?'B':'A'):(p.seat%2?'B':'A');
-  const up=k<2?-1:1;
+  const up=k<2?-1:1;const tag=nameTag(p)+(p.online?'':' \u26A0');const pw=Math.max(120,Math.min(260,tag.length*9+30));
   h+=`<g transform="translate(${x},${y})">`;
   for(let i=0;i<Math.min(n,5);i++)h+=`<g transform="translate(${(i-2)*11},${-52}) rotate(${(i-2)*12})"><rect x="-13" y="-22" width="26" height="38" rx="4" fill="#c6532c" stroke="#fff" stroke-width="2"/><rect x="-8" y="-17" width="16" height="28" rx="2" fill="none" stroke="#ffd9a0" stroke-width="1.5"/></g>`;
   h+=`<circle r="${act?52:48}" fill="${COLORS[p.seat]}" ${act?'><animate attributeName="r" values="50;57;50" dur="1.2s" repeatCount="indefinite"/></circle>':'/>'}
    <circle r="42" fill="${p.bot?'#33415c':(p.color||'#666')}"/><circle r="42" fill="url(#avg)"/>${tring}<text y="14" text-anchor="middle" font-size="40" font-weight="900" fill="#fff" font-family="Cairo,Tahoma">${p.bot?'🤖':(p.gender==='f'?'👩':'🧑')}</text>
    <circle cx="30" cy="30" r="14" fill="#1f2a3a" stroke="${COLORS[p.seat]}" stroke-width="2.5"/><text x="30" y="36" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" font-family="Cairo,Tahoma">${team}</text>
-   ${avFrame(p)}<rect x="-70" y="46" width="140" height="26" rx="13" fill="${pillFill(p)}" stroke="${pillStroke(p)}"/><text y="65" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Cairo,Tahoma">${nameTag(p)}${p.online?'':' ⚠'}</text></g>`}
+   ${avFrame(p)}<rect x="${-pw/2}" y="46" width="${pw}" height="26" rx="13" fill="${pillFill(p)}" stroke="${pillStroke(p)}"/><text y="65" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Cairo,Tahoma">${tag}</text></g>`}
  $('avatars').innerHTML=h}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function bubble(l){if(!state||!state.game||l.seat===undefined)return;const k=kOf(l.seat),[x,y]=AVPOS[k];const id='bb'+Date.now();
@@ -466,7 +470,7 @@ function avFrame(p){const v=(p.vip&&p.vip.level)||0;const f=p.frame||'';
 function playersHTML(ps){return ps.map(p=>{if(!p)return '<div class="pl" style="opacity:.5">… مقعد فاضي (هيتملى ببوت لو مفيش حد)</div>';
  const me=p.email&&prof&&p.email===prof.email;const friend=(prof.friends||[]).find(f=>f.email===p.email);
  const couple=p.partner?' 💞':'';const bond=friend?`<span class="mini">🤝 ${friend.bond}</span>`:'';
- return `<div class="pl"><div class="av" style="border-color:${p.color||'#888'};${p.vip&&p.vip.level>=6?'box-shadow:0 0 12px #ffd97a99':''}">${p.bot?'🤖':(p.gender==='f'?'👩':'🧑')}</div>
+ return `<div class="pl"><div class="av" style="border-color:${p.frame==='lion_frame'?'#ff8a00':(p.color||'#888')};${p.frame==='lion_frame'?'box-shadow:0 0 16px #ff8a00cc':(p.vip&&p.vip.level>=6?'box-shadow:0 0 12px #ffd97a99':'')}">${p.bot?'🤖':(p.gender==='f'?'👩':'🧑')}</div>
  <div class="plrow"><b class="${p.vip&&p.vip.glow?'glowred':''}">${esc(p.name)}${couple}</b>${badges(p)}${bond}</div>
  ${p.online?'':'<span class="mini">offline</span>'}
  ${me||p.bot?'':`<button class="mini gold" onclick="openGiftSheet('${p.email}')">🎁</button><button class="mini" onclick="openRingSheet('${p.email}')">💍</button><button class="mini" onclick="askFriend('${p.email}')">${friend?'✓ صديق':'➕ صديق'}</button>`}</div>`}).join('')}

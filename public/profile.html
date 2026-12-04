@@ -54,6 +54,27 @@ a{color:inherit;text-decoration:none}
 .clan .bd{width:58px;height:58px;border-radius:50%;background:linear-gradient(180deg,#ffd97a,#a06a10);display:flex;align-items:center;justify-content:center;font-size:24px;color:#2a1a00}
 .clan b{display:block;font-size:15px}
 .clan small{color:#8fc6b6;font-size:12px}
+/* equipped frame + wardrobe + moments + clan */
+.av{position:relative}
+.av.f-lion{box-shadow:0 0 0 3px #ffd97a,0 0 22px #ff8a00;animation:lionPulse 2.4s ease-in-out infinite}
+@keyframes lionPulse{0%,100%{box-shadow:0 0 0 3px #ffd97a,0 0 18px #ff8a00aa}50%{box-shadow:0 0 0 4px #fff3c4,0 0 30px #ff2d2dcc}}
+.av.f-gold{box-shadow:0 0 0 3px #ffe08a,0 0 18px #ffb34788}
+.av.f-jewel{box-shadow:0 0 0 3px #9fe8ff,0 0 26px #2f8fd0aa,0 0 44px #b266ff55}
+.av .med{position:absolute;bottom:-6px;inset-inline-start:-6px;width:24px;height:24px;border-radius:50%;background:#1b1206;border:1px solid #ffd97a;display:flex;align-items:center;justify-content:center;font-size:13px}
+.wr{display:flex;flex-wrap:wrap;gap:8px}
+.wr .it{display:flex;align-items:center;gap:6px;border-radius:14px;padding:8px 11px;background:#0d2b23;border:1px solid #ffffff1f;font-size:12px;font-weight:800;color:#d8fff2}
+.wr .it.on{border-color:#ffd97a;background:linear-gradient(180deg,#3a2a08,#1b1206);color:#ffe9a8}
+.wr .it button{border:0;border-radius:99px;padding:5px 10px;font-family:inherit;font-size:11px;font-weight:900;background:#ffd97a;color:#2a1e05}
+.mm{display:flex;gap:8px;margin-top:8px}
+.mm input{flex:1;border-radius:12px;border:1px solid #ffffff24;background:#0b241d;color:#eafff8;padding:10px;font-family:inherit;font-size:13px}
+.mm button{border:0;border-radius:12px;padding:0 16px;font-family:inherit;font-weight:900;background:linear-gradient(180deg,#7fd0ff,#2f8fd0);color:#04202e}
+.mcard{flex:0 0 150px;min-height:92px;border-radius:14px;background:linear-gradient(160deg,#123c30,#0b241d);border:1px solid #ffffff1f;padding:9px;font-size:12px;color:#d8fff2;line-height:1.6;word-break:break-word}
+.mcard small{display:block;color:#8fc6b6;font-size:10px;margin-top:6px}
+.cl{display:flex;flex-wrap:wrap;gap:8px}
+.cl .c{display:flex;align-items:center;gap:8px;background:#0d2b23;border:1px solid #ffffff1f;border-radius:14px;padding:9px 12px;font-size:12px;color:#d8fff2}
+.cl .c b{font-size:13px}
+.cl .c button{border:0;border-radius:99px;padding:5px 10px;font-family:inherit;font-size:11px;font-weight:900;background:#ffd97a;color:#2a1e05}
+.cl .c.on{border-color:#ffd97a;background:#2a1e0a}
 /* bottom actions */
 .acts{position:fixed;bottom:0;left:0;right:0;display:flex;gap:10px;padding:12px 14px 16px;background:linear-gradient(180deg,#07130f00,#07130ff2 40%)}
 .acts button{flex:1;border:0;border-radius:99px;padding:13px;font-family:inherit;font-size:15px;font-weight:900}
@@ -71,7 +92,7 @@ a{color:inherit;text-decoration:none}
 <div class="idline" id="idline"></div>
 <div class="ach" id="ach"></div>
 
-<div class="sec"><h3>اللحظات <small id="momN">0</small></h3><div class="row" id="mom"></div></div>
+<div class="sec"><h3>اللحظات <small id="momN">0</small></h3><div class="row" id="mom"></div><div class="mm"><input id="momT" maxlength="140" placeholder="اكتب لحظة..."><button onclick="postMoment()">نشر</button></div></div>
 
 <div class="sec"><h3>حائط الهدايا</h3>
   <div class="gwall"><div class="st"><b id="gStars">0</b><small>نجوم</small></div><div class="st"><b id="gGifts">0</b><small>هدية</small></div><div class="big">🎁</div></div>
@@ -80,13 +101,15 @@ a{color:inherit;text-decoration:none}
 
 <div class="sec"><h3>الملف الشخصي</h3><div class="bio" id="bio">الكلمات قد تكذب، لكن التصرفات دائمًا تقول الحقيقة.</div></div>
 
+<div class="sec"><h3>الخزانة <small id="wrN"></small></h3><div class="wr" id="wr"></div></div>
+
 <div class="sec"><h3>صديق مقرب <small id="cfN"></small></h3><div class="row" id="cf"></div></div>
 
 <div class="sec"><h3>حماية</h3><div class="prot" id="prot"></div></div>
 
 <div class="sec"><h3>الغرف المتقدمة</h3><div class="rooms" id="rooms"></div></div>
 
-<div class="sec"><h3>القبيلة</h3><div class="clan"><div class="bd">🦁</div><div><b>WILD SPADES</b><small>FRIENDS · مستوى 5</small></div></div></div>
+<div class="sec"><h3>القبيلة <small id="clN"></small></h3><div class="cl" id="cl"></div></div>
 
 <div class="sec"><h3>الإرشاد</h3><div class="row" id="guide"></div></div>
 <div class="sec"><h3>النتائج</h3><div class="row" id="res"></div></div>
@@ -103,22 +126,49 @@ function vipShield(v,size){if(!v||!v.level)return '';const st=v.style==='lux'?'l
  const gl=st==='lux'?'filter:drop-shadow(0 0 7px #ffb34799)':st==='gold'?'filter:drop-shadow(0 0 5px #ffc94d66)':'';
  const sz=size||28;
  return `<svg width="${Math.round(sz*0.87)}" height="${sz}" viewBox="0 0 40 46" style="vertical-align:-7px;margin-inline-start:4px;${gl}"><path d="M20 2 37 8v16c0 11-9 18-17 20-8-2-17-9-17-20V8Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/><path d="M20 7 33 12v12c0 7-6 12-13 14-7-2-13-7-13-14V12Z" fill="${c[1]}" opacity=".5"/><text x="20" y="31" text-anchor="middle" font-size="17" font-weight="900" fill="${c[2]}" font-family="Cairo,Tahoma">${v.level}</text></svg>`}
-(async()=>{
- let p={name:'لاعب ونس',coins:0,gold:0,charisma:0,tier:{level:0},vip:{level:0},friends:[]};
- try{const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:ses})});const j=await r.json();if(j.profile)p=j.profile}catch(e){}
+async function postSrv(url,payload){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({session:localStorage.jsess},payload))});return r.json()}
+const FR={'lion_frame':'f-lion','vip_gold':'f-gold','vip_jewel':'f-jewel'};
+const FREM={'lion_frame':'🦁','vip_gold':'🏅','vip_jewel':'💎'};
+const SLOTNAME={frame:'إطار',ring:'خاتم',throne:'عرش'};
+let p={name:'لاعب ونس',coins:0,gold:0,charisma:0,tier:{level:0},vip:{level:0},friends:[],items:[],equipped:{},moments:[],clans:[]};
+function applyProfile(np){if(np){p=np;render()}}
+async function equipItem(id){const j=await postSrv('/api/items',{do:'equip',item:id});if(j.ok)applyProfile(j.profile)}
+async function unequipItem(slot){const j=await postSrv('/api/items',{do:'unequip',slot:slot});if(j.ok)applyProfile(j.profile)}
+async function postMoment(){const t=$('momT').value.trim();if(!t)return;const j=await postSrv('/api/moment',{do:'post',text:t});if(j.ok){$('momT').value='';applyProfile(j.profile)}}
+async function joinClan(id){const j=await postSrv('/api/clan',{do:'join',clan:id});if(j.ok)applyProfile(j.profile)}
+async function leaveClan(){const j=await postSrv('/api/clan',{do:'leave'});if(j.ok)applyProfile(j.profile)}
+function render(){
+ const eq=p.equipped||{};
  $('nm').textContent=p.name;
- $('strip').innerHTML=`<span class="pill clan">FRIENDS 🦁</span><span class="pill gold">${fmtN(p.coins)} 🪙</span><span class="pill lvl">Lv.${p.tier&&p.tier.level?p.tier.level:1}</span><span class="pill">♂</span><span class="pill">🇪🇬 مصر</span>${p.vip&&p.vip.level?`<span class="pill vip" style="padding:2px 8px 2px 4px">درع VIP ${vipShield(p.vip,30)}</span>`:''}${p.tier&&p.tier.level?`<span class="pill crown">${p.tier.icon} ${p.tier.label} ${p.tier.level}</span>`:''}`;
+ const clan=(p.clans||[]).find(c=>c.id===p.clan);
+ $('strip').innerHTML=`<span class="pill clan">${clan?clan.emoji+' '+clan.name:'FRIENDS 🦁'}</span><span class="pill gold">${fmtN(p.coins)} 🪙</span><span class="pill lvl">Lv.${p.tier&&p.tier.level?p.tier.level:1}</span><span class="pill">♂</span><span class="pill">🇪🇬 مصر</span>${eq.ring&&(p.items||[]).some(i=>i.id===eq.ring)?`<span class="pill vip" style="padding:3px 10px">${(p.items.find(i=>i.id===eq.ring).emoji)} ${(p.items.find(i=>i.id===eq.ring).name)}</span>`:''}${p.vip&&p.vip.level?`<span class="pill vip" style="padding:2px 8px 2px 4px">درع VIP ${vipShield(p.vip,30)}</span>`:''}${p.tier&&p.tier.level?`<span class="pill crown">${p.tier.icon} ${p.tier.label} ${p.tier.level}</span>`:''}`;
  $('idline').textContent='ID: '+(p.email?('WN'+Math.abs([...p.email].reduce((a,c)=>a+c.charCodeAt(0),0))).slice(0,8):'WN000000');
  $('ach').innerHTML=['معلم متفهم','عضوية مميزة VIP','درع النصر','العميل الفضي','العميل الذهبي'].map((t,i)=>`<span class="${i===1?'v':i===2?'b':i===3?'b':'r'}">${t}</span>`).join('');
- $('momN').textContent='0';
- $('mom').innerHTML=Array.from({length:4},()=>'<div class="tile">＋</div>').join('');
+ const av=$('av'); av.className='av'; const old=av.querySelector('.med'); if(old)old.remove();
+ if(eq.frame&&FR[eq.frame]){av.classList.add(FR[eq.frame]);const m=document.createElement('div');m.className='med';m.textContent=FREM[eq.frame]||'✨';av.appendChild(m)}
+ const ms=p.moments||[];
+ $('momN').textContent=String(ms.length);
+ $('mom').innerHTML=ms.length?ms.map(m=>`<div class="mcard">${esc(m.text)}<small>${new Date(m.t).toLocaleDateString('ar-EG')}</small></div>`).join(''):Array.from({length:4},()=>'<div class="tile">＋</div>').join('');
  $('gStars').textContent=fmtN(p.charisma||0);
- $('gGifts').textContent=fmtN(Math.round((p.gold||0)));
+ $('gGifts').textContent=fmtN((p.gifts||[]).length);
  $('cfN').textContent=(p.friends||[]).length;
  $('cf').innerHTML=(p.friends||[]).length?(p.friends.map((f,i)=>`<div class="cf ${i%3===2?'t2':''}"><span class="lv">LV${Math.max(1,Math.round((f.bond||1)/10))}</span><div class="it">${['🛵','🛵','📿'][i%3]}</div><div class="fa">👤</div></div>`).join('')):'<div class="tile" style="flex:1">＋</div>';
  $('prot').innerHTML=Array.from({length:3},()=>'<div>＋</div>').join('');
  $('rooms').innerHTML=['26+','غرفة','ونس'].map(t=>`<div>${t}</div>`).join('');
+ const items=p.items||[];
+ $('wrN').textContent=items.length?items.length+' قطعة':'مفيش';
+ $('wr').innerHTML=items.length?items.map(i=>`<div class="it ${eq[i.slot]===i.id?'on':''}"><span>${i.emoji}</span><span>${i.name}</span>${eq[i.slot]===i.id?`<button onclick="unequipItem('${i.slot}')">شيل</button>`:`<button onclick="equipItem('${i.id}')">البس</button>`}</div>`).join(''):'<div class="tile" style="flex:1">＋</div>';
+ const cl=p.clans||[];
+ $('clN').textContent=p.clan?'عضو':(cl.length?cl.length+' قبائل':'');
+ $('cl').innerHTML=cl.map(c=>`<div class="c ${p.clan===c.id?'on':''}"><span style="font-size:20px">${c.emoji}</span><div><b>${c.name}</b><br><small>مستوى ${c.lvl} · ${c.members} عضو</small></div>${p.clan===c.id?`<button onclick="leaveClan()">خروج</button>`:`<button onclick="joinClan('${c.id}')">انضم</button>`}</div>`).join('');
+ const th=eq.throne&&items.find(i=>i.id===eq.throne);
+ $('bio').innerHTML=`<b>${esc(p.name)}</b>${p.age?' · '+p.age+' سنة':''}${th?`<br>العرش: ${th.emoji} ${th.name}`:''}<br>الكلمات قد تكذب، لكن التصرفات دائمًا تقول الحقيقة.`;
  $('guide').innerHTML=Array.from({length:3},()=>'<div class="prot"><div style="width:52px;height:52px">＋</div></div>').join('');
  $('res').innerHTML='<div class="tile" style="flex:1">لا نتائج بعد</div>';
+}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+(async()=>{
+ try{const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:ses})});const j=await r.json();if(j.profile)p=j.profile}catch(e){}
+ render();
 })();
 </script></body></html>

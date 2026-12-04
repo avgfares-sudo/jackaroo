@@ -208,7 +208,7 @@ body.light:before{display:none}
  <div id="bar"><button class="sec ib" onclick="tgl('chatbox')">💬</button><button class="sec ib" onclick="openGiftSheet()">🎁</button><button class="sec ib" onclick="openShop()">🛍</button><button class="sec ib" onclick="tgl('emo','flex')">😊</button><div id="status"></div><button class="sec ib" disabled title="الصوت قريبا">🎙</button></div>
  <div id="emo"></div>
 </div>
-<div id="shopbox" class="panel"><div style="font-weight:900;margin-bottom:8px;color:#ffe9a8">متجر الإكسسوارات 🛍</div><div id="shoplist" style="font-size:13px"></div></div>
+<div id="shopbox" class="panel" style="max-height:46vh;overflow:auto"><div style="font-weight:900;margin-bottom:8px;color:#ffe9a8">متجر الإكسسوارات 🛍</div><div id="shoplist" style="font-size:13px"></div></div>
 <div id="chatbox" class="panel"><div id="chat"></div><div class="row" style="flex-wrap:nowrap"><input id="ct" placeholder="اكتب رسالة"><button class="sec" onclick="sendChat()">ارسل</button></div></div>
 </div>
 <div id="giftSheet" onclick="if(event.target.id==='giftSheet')closeSheet('giftSheet')"><div class="sheet">
@@ -259,7 +259,7 @@ function conn(cb){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://
 function create(n){localStorage.removeItem('jc');const cx=$('cxm').checked;conn(()=>ws.send(JSON.stringify({type:'create',size:n,complex:cx,session:sess})))}
 function join(){const c=$('code').value.trim().toUpperCase();if(c.length!==4)return;conn(()=>ws.send(JSON.stringify({type:'join',code:c,session:sess})))}
 async function openShop(){tgl('shopbox');await loadShopRoom()}
-async function loadShopRoom(){const el=$('shoplist');try{const j=await post('/api/items',{session:sess});const rows=(j.shop||[]).map(x=>`<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff14"><span>${x.emoji} ${x.name}</span>${x.owned?`<span style="color:#8fc6b6">${x.equipped?'مجهز':'عندك'}</span>`:`<button class="mini gold" onclick="buyRoom('${x.id}')">${fmtN(x.price)} \uD83E\uDE99</button>`}</div>`).join('');el.innerHTML=(rows||'<div>مفيش حاجة للبيع</div>')+`<div style="margin-top:8px;color:#8fc6b6">رصيدك: ${fmtN(j.coins||0)} \uD83E\uDE99</div>`}catch(e){el.textContent='حصل خطأ'}}
+async function loadShopRoom(){const el=$('shoplist');try{const j=await post('/api/items',{session:sess});const rows=(j.shop||[]).map(x=>`<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff14"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${x.emoji} ${x.name}</span>${x.owned?`<span style="color:#8fc6b6;flex:0 0 auto">${x.equipped?'مجهز':'عندك'}</span>`:`<button class="mini gold" style="flex:0 0 auto" onclick="buyRoom('${x.id}')">${fmtN(x.price)} \uD83E\uDE99</button>`}</div>`).join('');el.innerHTML=(rows||'<div>مفيش حاجة للبيع</div>')+`<div style="margin-top:8px;color:#8fc6b6">رصيدك: ${fmtN(j.coins||0)} \uD83E\uDE99</div>`}catch(e){el.textContent='حصل خطأ'}}
 async function buyRoom(id){try{const j=await post('/api/items',{session:sess,do:'buy',item:id});if(j.ok){prof=j.profile;toast('اشتريت الحاجة \u2705');if($('hCoins'))$('hCoins').textContent=fmtN(prof.coins||0);await loadShopRoom()}else{toast(j.error||'مش نافع')}}catch(e){toast('حصل خطأ')}}
 function sendChat(t){const i=$('ct');const v=t||i.value;if(v)ws.send(JSON.stringify({type:'chat',text:v}));if(!t)i.value=''}
 function tgl(id,d='block'){const e=$(id);e.style.display=e.style.display==='none'||!e.style.display?d:'none'}

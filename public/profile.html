@@ -75,6 +75,7 @@ a{color:inherit;text-decoration:none}
 
 <div class="sec"><h3>حائط الهدايا</h3>
   <div class="gwall"><div class="st"><b id="gStars">0</b><small>نجوم</small></div><div class="st"><b id="gGifts">0</b><small>هدية</small></div><div class="big">🎁</div></div>
+  <div style="margin-top:10px"><button id="bnBtn" onclick="claimBonusP()" style="width:100%;border:0;border-radius:99px;padding:12px;font-family:inherit;font-size:15px;font-weight:900;background:linear-gradient(180deg,#ffe08a,#d99a1f);color:#2a1e05">🎁 بونص اليوم</button></div>
 </div>
 
 <div class="sec"><h3>الملف الشخصي</h3><div class="bio" id="bio">الكلمات قد تكذب، لكن التصرفات دائمًا تقول الحقيقة.</div></div>
@@ -96,6 +97,7 @@ const $=id=>document.getElementById(id);
 const fmtN=n=>{n=Number(n)||0;if(n>=1e6)return (n/1e6).toFixed(n%1e6?1:0)+'M';if(n>=1e3)return (n/1e3).toFixed(n%1e3?1:0)+'K';return String(n)};
 const ses=localStorage.jsess;
 function logoutP(){localStorage.removeItem('jsess');location.href='/';}
+async function claimBonusP(){const b=document.getElementById('bnBtn');try{const r=await fetch('/api/bonus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:localStorage.jsess})});const j=await r.json();if(j.claimed){b.textContent='🎁 خدت '+j.amount+' كوين'}else{b.textContent='البونص الجاي بعد '+Math.floor(j.nextIn/3600000)+'س '+Math.floor(j.nextIn%3600000/60000)+'د'}}catch(e){b.textContent='حصل خطأ، جرب تاني'}}
 const VSH={std:['#e8eeff','#8b9dd0','#16233d'],gold:['#ffeaa8','#d99a1f','#3a2400'],lux:['#fff3c4','#b8620a','#2a1200']};
 function vipShield(v,size){if(!v||!v.level)return '';const st=v.style==='lux'?'lux':v.style==='gold'?'gold':'std';const c=VSH[st];
  const gl=st==='lux'?'filter:drop-shadow(0 0 7px #ffb34799)':st==='gold'?'filter:drop-shadow(0 0 5px #ffc94d66)':'';

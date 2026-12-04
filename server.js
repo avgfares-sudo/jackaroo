@@ -41,6 +41,32 @@ function adminState() {
 }
 const GIFTS = { rose: 10, clap: 50, heart: 100, teddy: 250, rocket: 500, crown: 1000 };
 const RINGS = { silver: 500, gold: 1500, diamond: 5000 };
+const ITEMS = {
+  lion_ring:   { slot: 'ring',   name: 'خاتم الأسد',        emoji: '🦁', cls: 'lion' },
+  lion_frame:  { slot: 'frame',  name: 'إطار الأسد الناري',  emoji: '🔥', cls: 'lion' },
+  lion_throne: { slot: 'throne', name: 'عرش الأسد',         emoji: '👑', cls: 'lion' },
+  duck_ring:   { slot: 'ring',   name: 'خاتم بطوط',         emoji: '🦆', cls: 'duck' },
+  vip_gold:    { slot: 'frame',  name: 'إطار VIP ذهبي',     emoji: '🏅', cls: 'gold', vip: 6 },
+  vip_jewel:   { slot: 'frame',  name: 'إطار VIP مرصع',     emoji: '💎', cls: 'jewel', vip: 11 }
+};
+const CLANS = [
+  { id: 'wild_spades', name: 'WILD SPADES', emoji: '🦁', lvl: 5 },
+  { id: 'royal_flush', name: 'ROYAL FLUSH', emoji: '👑', lvl: 4 },
+  { id: 'diamond_club', name: 'DIAMOND CLUB', emoji: '💎', lvl: 3 }
+];
+const equippedOf = u => (u && u.equipped) || {};
+const itemsFor = u => {
+  const own = Array.isArray(u && u.items) ? u.items.slice() : [];
+  const lvl = vipTier(u).level;
+  const auto = ['lion_ring', 'lion_frame', 'lion_throne'].filter(id => isAdmin(u));
+  if (lvl >= 6) auto.push('vip_gold');
+  if (lvl >= 11) auto.push('vip_jewel');
+  for (const id of auto) if (!own.includes(id)) own.push(id);
+  return own.filter(id => ITEMS[id]);
+};
+const momentsOf = u => (Array.isArray(u && u.moments) ? u.moments : []).slice(-12);
+const clanOf = u => (u && u.clan && CLANS.some(c => c.id === u.clan)) ? u.clan : null;
+const clanBoard = () => CLANS.map(c => ({ ...c, members: Object.values(db.users).filter(u => u.clan === c.id).length }));
 const GOLD_RATE = 0.1, DAILY_BONUS = 100, BONUS_GAP = 20 * 3600 * 1000;
 const TIERS = [
   { level: 1, kind: 'star', min: 1000 }, { level: 2, kind: 'star', min: 4000 }, { level: 3, kind: 'star', min: 12000 },
@@ -83,7 +109,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const bad = (res, msg, code = 400) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: msg })); };
 const ageOf = b => { const n = new Date(); let a = n.getFullYear() - b.y; if (n.getMonth() + 1 < b.m || (n.getMonth() + 1 === b.m && n.getDate() < b.d)) a--; return a; };
 const friendList = u => Object.entries(u.friends || {}).map(([e, b]) => ({ email: e, name: (db.users[e] || {}).name || e, bond: b }));
-const profile = u => ({ name: u.name, gender: u.gender, age: u.birth ? ageOf(u.birth) : u.age, birth: u.birth || null, color: u.color, email: u.email, coins: u.coins == null ? 1000 : u.coins, gold: goldOf(u), charisma: charismaOf(u), tier: charismaTier(charismaOf(u)), partner: u.partner || null, ring: u.ring || null, vip: vipTier(u), friends: friendList(u), couplePoints: u.partner ? ((db.couples || {})[[u.email, u.partner].sort().join('|')] || 0) : 0 });
+const profile = u => ({ name: u.name, gender: u.gender, age: u.birth ? ageOf(u.birth) : u.age, birth: u.birth || null, color: u.color, email: u.email, coins: u.coins == null ? 1000 : u.coins, gold: goldOf(u), charisma: charismaOf(u), tier: charismaTier(charismaOf(u)), partner: u.partner || null, ring: u.ring || null, vip: vipTier(u), friends: friendList(u), couplePoints: u.partner ? ((db.couples || {})[[u.email, u.partner].sort().join('|')] || 0) : 0, items: itemsFor(u).map(id => ({ id, ...ITEMS[id] })), equipped: equippedOf(u), moments: momentsOf(u), clan: clanOf(u), clans: clanBoard(), gifts: (db.giftLog || []).filter(g => g.toEmail === u.email).slice(-6).map(g => ({ gift: g.gift, from: g.from, at: g.at })) });
 const attempts = {};
 function api(req, res) {
   let body = ''; req.on('data', c => { body += c; if (body.length > 5000) req.destroy(); });
@@ -223,6 +249,53 @@ function api(req, res) {
       db.couples = db.couples || {}; db.couples[key] = (db.couples[key] || 0) + pts;
       saveDb();
       return ok({ ok: true, points: db.couples[key], profile: profile(su) });
+    }
+    if (req.url === '/api/items') {
+      const s2 = db.sessions[m.session]; const u = s2 && db.users[s2];
+      if (!u) return bad(res, 'سجل دخول تاني', 401);
+      const act = String(m.do || 'list'); const id = String(m.item || ''); const it = ITEMS[id];
+      const mine = itemsFor(u);
+      if (act === 'equip') {
+        if (!it || !mine.includes(id)) return bad(res, 'الحاجة دي مش عندك');
+        u.equipped = equippedOf(u); u.equipped[it.slot] = id; saveDb();
+        return ok({ ok: true, equipped: u.equipped, profile: profile(u) });
+      }
+      if (act === 'unequip') {
+        const slot = it ? it.slot : String(m.slot || '');
+        if (!slot) return bad(res, 'slot مش مظبوط');
+        u.equipped = equippedOf(u); delete u.equipped[slot]; saveDb();
+        return ok({ ok: true, equipped: u.equipped, profile: profile(u) });
+      }
+      return ok({ items: mine.map(i => ({ id: i, ...ITEMS[i], equipped: equippedOf(u)[ITEMS[i].slot] === i })), equipped: equippedOf(u) });
+    }
+    if (req.url === '/api/moment') {
+      const s2 = db.sessions[m.session]; const u = s2 && db.users[s2];
+      if (!u) return bad(res, 'سجل دخول تاني', 401);
+      const act = String(m.do || 'list');
+      if (act === 'post') {
+        const text = String(m.text || '').trim().slice(0, 140);
+        if (!text) return bad(res, 'اكتب حاجة الأول');
+        u.moments = momentsOf(u).concat([{ t: Date.now(), text }]); saveDb();
+        return ok({ ok: true, moments: u.moments, profile: profile(u) });
+      }
+      if (act === 'del') {
+        const i = parseInt(m.i, 10);
+        u.moments = momentsOf(u).filter((_, k) => k !== i); saveDb();
+        return ok({ ok: true, moments: u.moments, profile: profile(u) });
+      }
+      return ok({ moments: momentsOf(u) });
+    }
+    if (req.url === '/api/clan') {
+      const s2 = db.sessions[m.session]; const u = s2 && db.users[s2];
+      if (!u) return bad(res, 'سجل دخول تاني', 401);
+      const act = String(m.do || 'list'); const id = String(m.clan || '');
+      if (act === 'join') {
+        if (!CLANS.some(c => c.id === id)) return bad(res, 'قبيلة مش موجودة');
+        u.clan = id; saveDb();
+        return ok({ ok: true, clan: u.clan, clans: clanBoard(), profile: profile(u) });
+      }
+      if (act === 'leave') { u.clan = null; saveDb(); return ok({ ok: true, clan: null, clans: clanBoard(), profile: profile(u) }); }
+      return ok({ clan: clanOf(u), clans: clanBoard() });
     }
     if (req.url === '/api/admin') {
       const s = db.sessions[m.session]; const me = s && db.users[s];

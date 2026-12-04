@@ -272,7 +272,7 @@ function on(m){
  else if(m.type==='friendNew'){toast('بقتوا أصحاب 💚 '+m.a+' و '+m.b)}
 }
 function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0b2b22ee;border:1px solid #ffd97a66;color:#eafff8;font-size:13px;font-weight:700;padding:10px 16px;border-radius:99px;z-index:98;box-shadow:0 8px 30px #000a';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
-function addChat(l){const c=$('chat');const d=document.createElement('div');d.textContent=l.name+': '+l.text;c.appendChild(d);c.scrollTop=1e9}
+function addChat(l){const c=$('chat');const d=document.createElement('div');const r=l.ring==='lion_ring'?'\uD83E\uDD81 ':l.ring==='duck_ring'?'\uD83E\uDD86 ':'';d.textContent=r+l.name+': '+l.text;c.appendChild(d);c.scrollTop=1e9}
 $('emo').innerHTML=['😂','👍','🔥','😎','😡','👏'].map(e=>`<button class="sec" onclick="sendChat('${e}')">${e}</button>`).join('');
 // ---------- geometry (matches WePlay layout: 19 squares per quarter, cross board) ----------
 const T=[[60,-312],[60,-276],[60,-246],[60,-216],[60,-186],[60,-156],
@@ -452,13 +452,17 @@ function vipShield(v,size){if(!v||!v.level)return '';const st=v.style==='lux'?'l
  return `<svg width="${Math.round(sz*0.87)}" height="${sz}" viewBox="0 0 40 46" style="vertical-align:-7px;margin-inline-start:4px;${gl}"><path d="M20 2 37 8v16c0 11-9 18-17 20-8-2-17-9-17-20V8Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/><path d="M20 7 33 12v12c0 7-6 12-13 14-7-2-13-7-13-14V12Z" fill="${c[1]}" opacity=".5"/><text x="20" y="31" text-anchor="middle" font-size="17" font-weight="900" fill="${c[2]}" font-family="Cairo,Tahoma">${v.level}</text></svg>`}
 function vipB(v){return vipShield(v,26)}
 function badges(o){return tierB(o&&o.tier)+vipB(o&&o.vip)}
-function nameTag(p){const t=p.tier&&p.tier.level?p.tier.icon+p.tier.level+' ' : '';const v=p.vip&&p.vip.level?' V'+p.vip.level:'';return t+esc(p.name)+v}
+function nameTag(p){const t=p.tier&&p.tier.level?p.tier.icon+p.tier.level+' ' : '';const v=p.vip&&p.vip.level?' V'+p.vip.level:'';const r=p.ring==='lion_ring'?' \uD83E\uDD81':p.ring==='duck_ring'?' \uD83E\uDD86':'';return t+esc(p.name)+r+v}
 function pillFill(p){const v=(p.vip&&p.vip.level)||0;if(v>=11)return 'url(#luxpill)';if(v>=6)return 'url(#goldpill)';return '#000a'}
 function pillStroke(p){const v=(p.vip&&p.vip.level)||0;return v>=6?'#ffd97a':'#ffffff30'}
-function avFrame(p){const v=(p.vip&&p.vip.level)||0;if(!v&&!(p.partner))return '';
+function avFrame(p){const v=(p.vip&&p.vip.level)||0;const f=p.frame||'';
+ if(f==='lion_frame')return '<circle r="58" fill="none" stroke="#ff8a00" stroke-width="6" stroke-opacity=".95"><animate attributeName="stroke-opacity" values=".45;1;.45" dur="1.8s" repeatCount="indefinite"/></circle><circle r="64" fill="none" stroke="#ffd97a" stroke-width="2" stroke-dasharray="7 7"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="10s" repeatCount="indefinite"/></circle><text y="-64" text-anchor="middle" font-size="24">\uD83E\uDD81</text>';
+ if(f==='vip_jewel')return '<circle r="58" fill="none" stroke="#9fe8ff" stroke-width="5"><animate attributeName="stroke-opacity" values=".5;1;.5" dur="2.4s" repeatCount="indefinite"/></circle>';
+ if(f==='vip_gold')return '<circle r="58" fill="none" stroke="#ffe08a" stroke-width="4"/>';
+ if(!v&&!(p.partner))return '';
  const lux=v>=11,gold=v>=6;
  const c=lux?'#ffb347':gold?'#ffd97a':'#c8d2ff';
- return `<circle r="56" fill="none" stroke="${c}" stroke-width="${lux?5:3}" stroke-opacity=".9" ${lux?'><animate attributeName="stroke-opacity" values=".35;1;.35" dur="2.2s" repeatCount="indefinite"/></circle>':'/>'}`}
+ return '<circle r="56" fill="none" stroke="'+c+'" stroke-width="'+(lux?5:3)+'" stroke-opacity=".9"'+(lux?'> <animate attributeName="stroke-opacity" values=".35;1;.35" dur="2.2s" repeatCount="indefinite"/></circle>':'/>')}
 function playersHTML(ps){return ps.map(p=>{if(!p)return '<div class="pl" style="opacity:.5">… مقعد فاضي (هيتملى ببوت لو مفيش حد)</div>';
  const me=p.email&&prof&&p.email===prof.email;const friend=(prof.friends||[]).find(f=>f.email===p.email);
  const couple=p.partner?' 💞':'';const bond=friend?`<span class="mini">🤝 ${friend.bond}</span>`:'';

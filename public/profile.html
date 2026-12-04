@@ -101,7 +101,7 @@ a{color:inherit;text-decoration:none}
 
 <div class="sec"><h3>الملف الشخصي</h3><div class="bio" id="bio">الكلمات قد تكذب، لكن التصرفات دائمًا تقول الحقيقة.</div></div>
 
-<div class="sec"><h3>الخزانة <small id="wrN"></small></h3><div class="wr" id="wr"></div></div>
+<div class="sec"><h3>الخزانة <small id="wrN"></small></h3><div class="wr" id="wr"></div><div class="wr" id="shop" style="margin-top:10px"></div></div>
 
 <div class="sec"><h3>صديق مقرب <small id="cfN"></small></h3><div class="row" id="cf"></div></div>
 
@@ -135,6 +135,9 @@ function applyProfile(np){if(np){p=np;render()}}
 async function equipItem(id){const j=await postSrv('/api/items',{do:'equip',item:id});if(j.ok)applyProfile(j.profile)}
 async function unequipItem(slot){const j=await postSrv('/api/items',{do:'unequip',slot:slot});if(j.ok)applyProfile(j.profile)}
 async function postMoment(){const t=$('momT').value.trim();if(!t)return;const j=await postSrv('/api/moment',{do:'post',text:t});if(j.ok){$('momT').value='';applyProfile(j.profile)}}
+let shop=[];
+async function buyItem(id){const j=await postSrv('/api/items',{do:'buy',item:id});if(j.ok){await loadShop();applyProfile(j.profile)}else{const b=document.getElementById('shop');if(b)b.insertAdjacentHTML('afterbegin','<div class="it">'+esc(j.error||'حصل خطأ')+'</div>')}}
+async function loadShop(){try{const j=await postSrv('/api/items',{});if(j.shop)shop=j.shop}catch(e){}}
 async function joinClan(id){if(!localStorage.jsess){location.href='/';return}const j=await postSrv('/api/clan',{do:'join',clan:id});if(j.ok)applyProfile(j.profile)}
 async function leaveClan(){const j=await postSrv('/api/clan',{do:'leave'});if(j.ok)applyProfile(j.profile)}
 function render(){
@@ -157,7 +160,9 @@ function render(){
  $('rooms').innerHTML=['26+','غرفة','ونس'].map(t=>`<div>${t}</div>`).join('');
  const items=p.items||[];
  $('wrN').textContent=items.length?items.length+' قطعة':'مفيش';
- $('wr').parentElement.style.display=items.length?'block':'none';
+ const buyable=(shop||[]).filter(x=>!x.owned);
+ $('wr').parentElement.style.display=(items.length||buyable.length)?'block':'none';
+ $('shop').innerHTML=buyable.map(x=>`<div class="it"><span>${x.emoji}</span><span>${x.name}</span><span style="opacity:.85">${fmtN(x.price)} 🪙</span><button onclick="buyItem('${x.id}')">شراء</button></div>`).join('');
  $('wr').innerHTML=items.length?items.map(i=>`<div class="it ${eq[i.slot]===i.id?'on':''}"><span>${i.emoji}</span><span>${i.name}</span>${eq[i.slot]===i.id?`<button onclick="unequipItem('${i.slot}')">شيل</button>`:`<button onclick="equipItem('${i.id}')">البس</button>`}</div>`).join(''):'<div class="tile" style="flex:1">＋</div>';
  const cl=(p.clans&&p.clans.length)?p.clans:[{id:'wild_spades',name:'WILD SPADES',emoji:'\uD83E\uDD81',lvl:5,members:0},{id:'royal_flush',name:'ROYAL FLUSH',emoji:'\uD83D\uDC51',lvl:4,members:0},{id:'diamond_club',name:'DIAMOND CLUB',emoji:'\uD83D\uDC8E',lvl:3,members:0}];
  $('clN').textContent=p.clan?'عضو':(cl.length?cl.length+' قبائل':'');
@@ -170,6 +175,7 @@ function render(){
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 (async()=>{
  try{const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:ses})});const j=await r.json();if(j.profile)p=j.profile}catch(e){}
+ if(ses)await loadShop();
  render();
 })();
 </script></body></html>
